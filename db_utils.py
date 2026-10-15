@@ -1,0 +1,51 @@
+"""Database queries
+These functions will be called by their respective classes in the classes.py"""
+
+# connection is imported from config
+
+# helper function that executes the queries, handling the db connection & cursor try/except
+
+""" These are for adding new parents and children into the DB, and selecting them for queries"""
+# insert_parent()
+
+# insert_child()
+
+# select_parent() - selects the parent row
+
+# select_child() -> selects the child row belonging to the parent
+
+""" Chore related db queries """
+# insert_chore() -> new chore created
+
+# select_chore() -> selects one chore using it's ID
+
+# select_all_chores() -> selects all active chores for this child
+
+# update_inactive_chore() -> updates the chore to inactive
+
+""" Chore completion related db queries """
+# insert_completion() -> used when the child is marking a chore as complete (INSERT NOT UPDATE - pending approval by parent)
+
+# select_completion() -> select one completed chore
+
+# select_pending_completions() -> selects all pending completed chores for the parent
+
+# approve_pay() -> marks completed chore as approved and inserts the payment -- make sure this is done in one db connection since it's two parts
+
+# reject_completion() -> parent rejects chore completion, completion updated to rejected
+
+# count_approved_chores() -> gives the count of all the child's approved chores
+
+# sum_transactions() -> sum child's transactions to give balance
+
+""" Pet db queries """
+# insert_pet() -> creates the child's pet stored into the db
+
+# select_pet() -> selects the pet, also should return location
+
+# update_stage() -> updates the pet's stage to next evolution
+
+# select_all_evolutions() -> selects all stages creating the evolution tree
+
+
+
