@@ -7,3 +7,6 @@ By transforming routine chores into an engaging game-like scenario, our project 
 ## Team Members & Contributions
 **Lina**
 - Great effort from the team so far – looking forward to delivering the product over the next few weeks!
+
+**Orsolya**
+- Agreed! Excited to see it all come together over the next few weeks!
