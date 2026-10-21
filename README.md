@@ -1,3 +1,16 @@
+Install: pip install python-dotenv
+
+Create a .env with the following:
+
+DB_HOST="your credentials"
+DB_PORT="your credentials"
+DB_USER="your credentials"
+DB_PASSWORD="your credentials"
+DB_NAME=group_project
+
+
+
+
 # Group 5 Project
 
 Our project is designed to be an interactive, web-based application, to make financial literacy and household responsibilities fun for kids. 

@@ -1,51 +1,72 @@
-"""Database queries
-These functions will be called by their respective classes in the classes.py"""
+# This file handles the connection between my Python code and my database.
 
-# connection is imported from config
+import mysql.connector
+from config import db_config
 
-# helper function that executes the queries, handling the db connection & cursor try/except
+# Get connection to be able to connect my flask to the database.
 
-""" These are for adding new parents and children into the DB, and selecting them for queries"""
-# insert_parent()
+def get_connection():
+        return mysql.connector.connect(**db_config)
 
-# insert_child()
+# Testing the connection when running this file directly.
+if __name__ == "__main__":
+    try:
+        connection = get_connection()
+        print("Successfully connected to MySQL!")
+        connection.close()
+    except mysql.connector.Error as error:
+        print(f"Connection failed: {error}")
 
-# select_parent() - selects the parent row
 
-# select_child() -> selects the child row belonging to the parent
 
-""" Chore related db queries """
-# insert_chore() -> new chore created
+# """Database queries
+# These functions will be called by their respective classes in the classes.py"""
 
-# select_chore() -> selects one chore using it's ID
+# # connection is imported from config
 
-# select_all_chores() -> selects all active chores for this child
+# # helper function that executes the queries, handling the db connection & cursor try/except
 
-# update_inactive_chore() -> updates the chore to inactive
+# """ These are for adding new parents and children into the DB, and selecting them for queries"""
+# # insert_parent()
 
-""" Chore completion related db queries """
-# insert_completion() -> used when the child is marking a chore as complete (INSERT NOT UPDATE - pending approval by parent)
+# # insert_child()
 
-# select_completion() -> select one completed chore
+# # select_parent() - selects the parent row
 
-# select_pending_completions() -> selects all pending completed chores for the parent
+# # select_child() -> selects the child row belonging to the parent
 
-# approve_pay() -> marks completed chore as approved and inserts the payment -- make sure this is done in one db connection since it's two parts
+# """ Chore related db queries """
+# # insert_chore() -> new chore created
 
-# reject_completion() -> parent rejects chore completion, completion updated to rejected
+# # select_chore() -> selects one chore using it's ID
 
-# count_approved_chores() -> gives the count of all the child's approved chores
+# # select_all_chores() -> selects all active chores for this child
 
-# sum_transactions() -> sum child's transactions to give balance
+# # update_inactive_chore() -> updates the chore to inactive
 
-""" Pet db queries """
-# insert_pet() -> creates the child's pet stored into the db
+# """ Chore completion related db queries """
+# # insert_completion() -> used when the child is marking a chore as complete (INSERT NOT UPDATE - pending approval by parent)
 
-# select_pet() -> selects the pet, also should return location
+# # select_completion() -> select one completed chore
 
-# update_stage() -> updates the pet's stage to next evolution
+# # select_pending_completions() -> selects all pending completed chores for the parent
 
-# select_all_evolutions() -> selects all stages creating the evolution tree
+# # approve_pay() -> marks completed chore as approved and inserts the payment -- make sure this is done in one db connection since it's two parts
+
+# # reject_completion() -> parent rejects chore completion, completion updated to rejected
+
+# # count_approved_chores() -> gives the count of all the child's approved chores
+
+# # sum_transactions() -> sum child's transactions to give balance
+
+# """ Pet db queries """
+# # insert_pet() -> creates the child's pet stored into the db
+
+# # select_pet() -> selects the pet, also should return location
+
+# # update_stage() -> updates the pet's stage to next evolution
+
+# # select_all_evolutions() -> selects all stages creating the evolution tree
 
 
 
