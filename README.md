@@ -24,6 +24,6 @@ By transforming routine chores into an engaging game-like scenario, our project 
 **Orsolya**
 - Agreed! Excited to see it all come together over the next few weeks!
 
-- **Samira**
+**Samira**
 - Happy to be part of the team and excited to see our project take shape!
 
