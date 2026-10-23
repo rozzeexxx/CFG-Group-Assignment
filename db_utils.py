@@ -4,9 +4,13 @@ import mysql.connector
 from config import db_config
 
 # Get connection to be able to connect my flask to the database.
-
+# I added connection error handling here so it's caught when used by the helper queries which handle errors after DB is connected
 def get_connection():
+    try:
         return mysql.connector.connect(**db_config)
+    except mysql.connector.Error as error:
+        print(f"Connection failed {error}")
+        raise
 
 # Testing the connection when running this file directly.
 if __name__ == "__main__":
@@ -16,6 +20,7 @@ if __name__ == "__main__":
         connection.close()
     except mysql.connector.Error as error:
         print(f"Connection failed: {error}")
+        
 
 
 
@@ -24,7 +29,40 @@ if __name__ == "__main__":
 
 # # connection is imported from config
 
-# # helper function that executes the queries, handling the db connection & cursor try/except
+# Helper functions that executes the queries, handling the db connection & cursor, try/except
+def fetch(query, parameter, fetch_one):
+    """This is used in the fetch all or fetch one queries"""
+    with get_connection() as db:
+        with db.cursor(dictionary=True) as cursor:
+            try:
+                cursor.execute(query, parameter)
+                return cursor.fetchone() if fetch_one else cursor.fetchall()
+            except mysql.connector.Error as error:
+                print(f"Query failed {error}")
+                raise
+
+
+def fetch_all_query(query, parameter=None):
+    """Use this to return every matching row as a list of dictionaries (empty list if none)."""
+    return fetch(query, parameter, fetch_one=False)
+
+
+def fetch_one_query(query, parameter=None):
+    """Use this to return the first matching row as a dictionary, or None if nothing matches."""
+    return fetch(query, parameter, fetch_one=True)
+
+def modify_query(query, parameter = None):
+    """Use this for modification queries to the DB, it returns the ID of the row you inserted too"""
+    with get_connection() as db:
+        with db.cursor() as cursor:
+            try:
+                cursor.execute(query, parameter)
+                db.commit()
+                return cursor.lastrowid
+            except mysql.connector.Error as error:
+                db.rollback()
+                print(f"Query failed {error}")
+                raise
 
 # """ These are for adding new parents and children into the DB, and selecting them for queries"""
 # # insert_parent()
