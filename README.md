@@ -11,7 +11,8 @@ DB_NAME=group_project
 
 
 
-# Group 5 Project
+![ Banner ](images/image.png)
+# :memo: [Group Project](https://github.com/rozzeexxx/CFG-Group-Assignment/blob/main/Software%20Group%20Project%20Brief.pdf) | Chore Buddy App
 
 Our project is designed to be an interactive, web-based application, to make financial literacy and household responsibilities fun for kids. 
 
