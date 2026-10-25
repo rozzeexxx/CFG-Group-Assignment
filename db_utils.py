@@ -98,13 +98,39 @@ def modify_query(query, parameter = None):
 # # sum_transactions() -> sum child's transactions to give balance
 
 # """ Pet db queries """
-# # insert_pet() -> creates the child's pet stored into the db
+def insert_pet(pet_name, child_id, current_stage_id):
+    """ creates pet for child and returns the pet_id"""
+    query = """
+            INSERT INTO Pet
+            (pet_name, child_id, current_stage_id)
+            VALUES (%s, %s, %s)"""
+    parameters = [pet_name, child_id, current_stage_id]
+    return modify_query(query, parameters)
+    
 
-# # select_pet() -> selects the pet, also should return location
+def select_pet(pet_id):
+    """ returns the child's pet details and location"""
+    query = """
+            SELECT
+            Pet.pet_id, Pet.pet_name, Pet.child_id, Pet.current_stage_id, Child.location
+            FROM Pet JOIN Child USING (child_id)
+            WHERE pet_id = %s"""
+    parameters = [pet_id]
+    return fetch_one_query(query, parameters)
 
-# # update_stage() -> updates the pet's stage to next evolution
+def update_stage(pet_id, next_stage_id):
+    """ updates the pet's current stage to the next one """
+    query = """
+            UPDATE Pet
+            SET current_stage_id = %s
+            WHERE pet_id = %s"""
+    parameters = [next_stage_id, pet_id]
+    modify_query(query, parameters)
 
-# # select_all_evolutions() -> selects all stages creating the evolution tree
-
-
+def select_all_evolutions():
+    """ selects all stages to build the evolution tree returned as a list of dictionaries """
+    query = """
+            SELECT * FROM PetStage
+            """
+    return fetch_all_query(query)
 
