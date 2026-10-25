@@ -108,14 +108,14 @@ def insert_pet(pet_name, child_id, current_stage_id):
     return modify_query(query, parameters)
     
 
-def select_pet(pet_id):
+def select_pet(child_id):
     """ returns the child's pet details and location"""
     query = """
             SELECT
             Pet.pet_id, Pet.pet_name, Pet.child_id, Pet.current_stage_id, Child.location
             FROM Pet JOIN Child USING (child_id)
-            WHERE pet_id = %s"""
-    parameters = [pet_id]
+            WHERE child_id = %s"""
+    parameters = [child_id]
     return fetch_one_query(query, parameters)
 
 def update_stage(pet_id, next_stage_id):
