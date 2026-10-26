@@ -1,8 +1,9 @@
 # This file sets up the database for the Flask app. It creates a database called group_project, then creates 
-# all seven tables needed for the application.
+# all seven tables needed for the application. Seed data is added to PetStage.
 
 
 from db_utils import get_connection
+import mysql.connector
 
 
 def create_database():
@@ -10,7 +11,7 @@ def create_database():
     connection = get_connection()
     cursor = connection.cursor()
 
-    cursor.execute(f"CREATE DATABASE IF NOT EXISTS group_project")
+    cursor.execute("CREATE DATABASE IF NOT EXISTS group_project")
    
     cursor.close()
     connection.close()
@@ -20,20 +21,20 @@ def create_tables():
     connection = get_connection()
     cursor = connection.cursor()
 
-    cursor.execute(f"USE group_project")
+    cursor.execute("USE group_project")
 
     tables = {
-                "parent" :
+                "Parent" :
                 """
-                CREATE TABLE IF NOT EXISTS parent(
+                CREATE TABLE IF NOT EXISTS Parent(
                 parent_id INT NOT NULL PRIMARY KEY AUTO_INCREMENT,
                 parent_name VARCHAR(100) NOT NULL
                 );
                 """,
 
-                "child":
+                "Child":
                 """
-                CREATE TABLE IF NOT EXISTS child(
+                CREATE TABLE IF NOT EXISTS Child(
 	            child_id INT AUTO_INCREMENT PRIMARY KEY,
 	            child_name VARCHAR(100) NOT NULL,
 	            parent_id INT NOT NULL,
@@ -43,9 +44,9 @@ def create_tables():
                 );
                 """,
 
-                "chore":
+                "Chore":
                 """
-                CREATE TABLE IF NOT EXISTS chore(
+                CREATE TABLE IF NOT EXISTS Chore(
 	           	chore_id INT AUTO_INCREMENT PRIMARY KEY,
 	            chore_name VARCHAR(100) NOT NULL,
 	            chore_value DECIMAL(10,2) NOT NULL CHECK (chore_value > 0),
@@ -59,9 +60,9 @@ def create_tables():
                 );
                 """,
 
-                "chorecompletion":
+                "ChoreCompletion":
                 """
-                CREATE TABLE IF NOT EXISTS chorecompletion(
+                CREATE TABLE IF NOT EXISTS ChoreCompletion(
                 completion_id INT AUTO_INCREMENT PRIMARY KEY,
                 chore_id INT NOT NULL,
                 child_id INT NOT NULL,
@@ -73,24 +74,24 @@ def create_tables():
                 );
                 """,
 
-                "transactions":
+                "Transactions":
                 """
-                CREATE TABLE IF NOT EXISTS transactions( 
+                CREATE TABLE IF NOT EXISTS Transactions( 
                 transaction_id INT AUTO_INCREMENT PRIMARY KEY,
                 amount DECIMAL(10, 2) NOT NULL CHECK (amount > 0),
                 transaction_date DATETIME DEFAULT CURRENT_TIMESTAMP,
                 description text,
                 child_id INT NOT NULL,
                 completion_id INT NOT NULL UNIQUE,
-                FOREIGN KEY (completion_id) REFERENCES chorecompletion(completion_id),
+                FOREIGN KEY (completion_id) REFERENCES ChoreCompletion(completion_id),
                 FOREIGN KEY (child_id) REFERENCES Child(child_id)
                 
                 );
                 """,
             
-                "petstage":
+                "PetStage":
                 """
-                CREATE TABLE IF NOT EXISTS petstage(
+                CREATE TABLE IF NOT EXISTS PetStage(
                 stage_id INT AUTO_INCREMENT PRIMARY KEY,
                 stage_name VARCHAR(100) NOT NULL,
                 theme VARCHAR(50),
@@ -101,9 +102,9 @@ def create_tables():
                 );
                 """,
 
-                "pet":
+                "Pet":
                 """
-                CREATE TABLE IF NOT EXISTS pet(
+                CREATE TABLE IF NOT EXISTS Pet(
                 pet_id INT AUTO_INCREMENT PRIMARY KEY,
                 pet_name VARCHAR(100) NOT NULL,
                 child_id INT NOT NULL UNIQUE,
@@ -125,7 +126,40 @@ def create_tables():
     cursor.close()
     connection.close()
 
+def add_data_pet_stages():
+    """ adding seed data into PetStage, ignoring if rows already exist """
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("USE group_project")
+
+    pet_stage_insert = [
+        (1, "Kitten", None, 0, None), # Starter stage
+        (2, "Astronaut Kitten", "Space Explorers", 10, 1),
+        (3, "Princess Kitten", "Princesses", 10, 1),
+        (4, "Brave Kitten", "Superheroes", 10, 1),
+        (5, "Galaxy Cat", "Space Explorers", 25, 2),
+        (6, "Queen Cat", "Princesses", 25, 3),
+        (7, "Superhero Cat", "Superheroes", 25, 4)
+    ]
+    query = """
+            INSERT IGNORE INTO PetStage
+            (stage_id, stage_name, theme, chores_required, parent_stage_id)
+            VALUES (%s, %s, %s, %s, %s)"""
+    
+    try:
+        for row in pet_stage_insert:
+            cursor.execute(query, row)
+        connection.commit()
+    except mysql.connector.Error as error:
+        print(f"PetStage data insert failed: {error}")
+        connection.rollback()
+        raise
+    finally:
+        cursor.close()
+        connection.close()
 
 if __name__ == "__main__":
     create_database()
     create_tables()
+    add_data_pet_stages()
