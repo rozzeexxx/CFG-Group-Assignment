@@ -127,5 +127,80 @@ class TestPetStatusRoute(unittest.TestCase):
         })
 
 
+# Tests for deleting a chore that has not been completed
+
+class TestDeleteChore(unittest.TestCase):
+
+    def setUp(self):
+        # Test the Flask application using a test client
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    @patch("app.db_utils.modify_query")
+    @patch("app.db_utils.fetch_one_query")
+    def test_delete_chore_success(self, mock_fetch, mock_modify):
+        # Test that the chore exists and has no completion history
+        mock_fetch.side_effect = [
+            {"chore_id": 1},
+            None
+        ]
+
+        # Test deleting the chore
+        response = self.client.delete("/chores/1")
+
+        # Test that the route returns a successful response
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json(),
+            {"message": "Chore deleted successfully"}
+        )
+
+        # Test that the database delete function was called
+        mock_modify.assert_called_once_with(
+            "DELETE FROM Chore WHERE chore_id = %s",
+            (1,)
+        )
+
+    @patch("app.db_utils.fetch_one_query")
+    def test_delete_chore_not_found(self, mock_fetch):
+        # Test that the route handles a chore that does not exist
+        mock_fetch.return_value = None
+
+        # Test deleting a nonexistent chore
+        response = self.client.delete("/chores/999")
+
+        # Test that the route returns a 404 error
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            response.get_json(),
+            {"error": "Chore not found"}
+        )
+
+    @patch("app.db_utils.modify_query")
+    @patch("app.db_utils.fetch_one_query")
+    def test_delete_chore_with_completion_history(
+        self, mock_fetch, mock_modify
+    ):
+        # Test that the chore exists and has completion history
+        mock_fetch.side_effect = [
+            {"chore_id": 1},
+            {"completion_id": 1}
+        ]
+
+        # Test attempting to delete a chore with completion history
+        response = self.client.delete("/chores/1")
+
+        # Test that the route prevents deletion
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.get_json(),
+            {"error": "Cannot delete a chore with completion history"}
+        )
+
+        # Test that the database delete function was not called
+        mock_modify.assert_not_called()
+
+
+
 if __name__ == "__main__":
     unittest.main()
