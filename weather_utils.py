@@ -60,4 +60,4 @@ def pet_mood(condition):
     elif condition == "Drizzle":
         return "Tired."
     else:
-        return "The condition is not known."
+        return "The condition is not known." # This line disappeared from the previous commit.
