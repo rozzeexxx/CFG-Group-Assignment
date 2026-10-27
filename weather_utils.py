@@ -29,7 +29,7 @@ def getting_coordinates(city_name):
         return {"error": "Unable to retrieve location coordinates."}, 502
 
 
-# Using these pieces of data, I could get the temperature of the choosen cities.
+# Using these pieces of data, I could get the weather condition of the choosen cities.
 def getting_weather(latitude, longitude):
 
     weather_url = f"https://api.openweathermap.org/data/2.5/weather?lat={latitude}&lon={longitude}&appid={api_key}"
@@ -60,4 +60,4 @@ def pet_mood(condition):
     elif condition == "Drizzle":
         return "Tired."
     else:
-        return "The condition is not known." # This line disappeared from the previous commit.
+        return "The condition is not known."
