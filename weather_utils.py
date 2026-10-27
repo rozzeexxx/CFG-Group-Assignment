@@ -45,7 +45,7 @@ def getting_weather(latitude, longitude):
         return {"error": "Unable to retrieve weather data."}, 502
 
      
-# Determining the mood of the pet by the temperature.
+# Determining the mood of the pet by the weather condition.
 def pet_mood(condition):
     if condition == "Clear":
         return "Happy."
