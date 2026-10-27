@@ -117,6 +117,49 @@ def get_balance_and_chores_completed(child_id):
 
 # /chores/<id> parent deletes a chore that hasn't been completed - Samira
 
+# This route allows a parent to delete a chore if it has no completion history.
+
+@app.route('/chores/<int:chore_id>', methods=['DELETE'])
+def delete_chore(chore_id):
+    try:
+        # Check if the chore exists in the database
+        chore = db_utils.fetch_one_query(
+            "SELECT chore_id FROM Chore WHERE chore_id = %s",
+            (chore_id,)
+        )
+
+        # If the chore does not exist, return a 404 error
+        if chore is None:
+            return jsonify({"error": "Chore not found"}), 404
+
+        # Check if the chore has any completion history
+        completion = db_utils.fetch_one_query(
+            "SELECT completion_id FROM ChoreCompletion WHERE chore_id = %s",
+            (chore_id,)
+        )
+
+        # If the chore has completion history, prevent deletion
+        if completion is not None:
+            return jsonify({
+                "error": "Cannot delete a chore with completion history"
+            }), 409
+
+        # Delete the chore from the database
+        db_utils.modify_query(
+            "DELETE FROM Chore WHERE chore_id = %s",
+            (chore_id,)
+        )
+
+        # Return a success message if the chore is deleted
+        return jsonify({
+            "message": "Chore deleted successfully"
+        }), 200
+
+    # Handle database errors without crashing the route
+    except mysql.connector.Error:
+        return jsonify({"error": "Database error"}), 500
+
+
 # /chores/<id>/complete child marks chore as complete - Medha
 
 """ Pet routes - Roselle & Orsi """
