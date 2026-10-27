@@ -47,7 +47,7 @@ Once the database had been created, please uncomment the `database": os.getenv("
 
 The pet mood feature requires an API key from OpenWeatherMap.
 
-    1. Create an account at OpenWeatherMap.
+    1. Please create an account at OpenWeatherMap.
     2. Sign in and go to your API keys page: API Keys.
     3. Obtain your API key. New keys may take some time to become active.
     4. Add the key to your .env file using the API_KEY variable described above.
