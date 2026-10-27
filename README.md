@@ -6,7 +6,6 @@ Our project is designed to be an interactive, web-based application, to make fin
 By transforming routine chores into an engaging game-like scenario, our project incentivises children to build positive habits and manage pocket money through a virtual pet companion that grows as tasks are completed.
 
 
-
 ## Database Setup
 
 ### 1. Install dependencies
@@ -53,5 +52,5 @@ The pet mood feature requires an API key from OpenWeatherMap.
     3. Obtain your API key. New keys may take some time to become active.
     4. Add the key to your .env file using the API_KEY variable described above.
 
-The application uses the OpenWeatherMap API to retrieve weather information for the location stored in the child's database record. The current temperature is then used to determine the pet's mood.
+The application uses the OpenWeatherMap API to retrieve weather information for the location stored in the child's database record. The current weather condition is then used to determine the pet's mood.
 
