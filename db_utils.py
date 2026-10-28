@@ -134,3 +134,76 @@ def select_all_evolutions():
             """
     return fetch_all_query(query)
 
+# -----------------------------------------------------------------------------------------------------------------------------------
+
+# Database queries for child table and location of the pet.
+
+# Checking if we have the required child.
+def fetch_child_by_id(child_id):
+
+    query = """
+            SELECT * 
+            FROM Child 
+            WHERE child_id = %s
+    """
+
+    result = fetch(query, (child_id,), True)
+    return result
+
+
+# Listing a child's chores.
+def fetch_chores_for_child(child_id):
+
+    query = """
+        SELECT chore_name
+        FROM Chore 
+        WHERE assigned_child_id = %s
+    """
+ 
+    result = fetch_all_query(query, (child_id,))
+    return [chore["chore_name"] for chore in result]
+
+
+# Get the specified child's balance.
+def get_child_balance(child_id):
+
+    # Usage of COALESCE(SUM(amount), 0) : means that if the child has no transactions, the result will be 0 instead of NULL.
+   
+    query = """
+        SELECT COALESCE(SUM(amount), 0) AS balance
+        FROM Transactions
+        WHERE child_id = %s
+    """
+    
+    result = fetch(query, (child_id,), True)
+    return result["balance"]
+
+# Get the completed chores for the specified child.
+
+def get_chore_count(child_id):
+
+    query = """
+        SELECT COUNT(*) AS chore_count
+        FROM ChoreCompletion
+        WHERE child_id = %s
+            AND status = 'approved'
+    """
+
+    result = fetch(query, (child_id,), True)
+    return result["chore_count"]
+
+
+# Get the location of the pet. I have to join the tables to be able to do that.
+def get_pet_with_child_city(pet_id):
+
+    query = """
+        SELECT Pet.pet_id, Pet.child_id, Child.location 
+        FROM Pet 
+        JOIN Child ON Pet.child_id = Child.child_id
+        WHERE Pet.pet_id = %s
+
+    """
+    result = fetch(query, (pet_id,), True)
+    return result
+
+
