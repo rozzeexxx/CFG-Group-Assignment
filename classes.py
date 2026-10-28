@@ -1,5 +1,5 @@
 """ classes live here with their methods, for the sql part of the queries they live in db_utils"""
-
+import db_utils
 """ User class (the parent class that the below inherit from) """
 # __init__
 
@@ -27,16 +27,122 @@
 # get_balance() -> calls db_utils.sum_transactions()
 
 """ Pet class """
-# create() -> child must choose between cat or dog then calls db_utils.insert_pet()
+class Pet:
+    def __init__(self, pet_id, pet_name, child_id, current_stage_id):
+        self.id = pet_id
+        self.name = pet_name
+        self.child_id = child_id
+        self.current_stage_id = current_stage_id
 
-# evolve_pet() -> uses get_future_stages() and makes sure the next stage is selected, making sure it is unlocked from chore counter
-                # calls db_utils.update_stage()
+    @staticmethod
+    def create(pet_name, child_id, current_stage_id):
+        """ create new pet for child as long as it's not blank """
+        if not pet_name:
+            raise ValueError("Invalid name")
+        new_pet_id = db_utils.insert_pet(pet_name, child_id, current_stage_id)
+        return Pet(new_pet_id, pet_name, child_id, current_stage_id)
+
+    @staticmethod
+    def load(child_id):
+        """ grabs the child's pet from DB and converts from dict to an object """
+        pet_data = db_utils.select_pet(child_id)
+        return Pet(pet_data["pet_id"], pet_data["pet_name"], pet_data["child_id"], pet_data["current_stage_id"])
+
+    def evolve_pet(self, stages, chore_count, next_stage_id):
+        """ evolves child's pet to next stage provided it's available and chore count conditions are met """
+        current_stage = stages[self.current_stage_id]
+        try:
+            next_stage = stages[next_stage_id]
+        except KeyError as error:
+            print(f"This stage does not exist: {error}")
+            raise
+        if next_stage not in current_stage.children:
+            raise ValueError("That stage isn't available")
+        if chore_count >= next_stage.chores_required:
+            db_utils.update_stage(self.id, next_stage_id)
+            self.current_stage_id = next_stage_id
+            return self
+        else:
+            raise ValueError(f"You need to complete {next_stage.chores_required - chore_count} more chores to evolve.")
 
 # get_pet_status() -> checks current time (awake or asleep) and weather for location to determine what pet is doing during the day (statuses should be stored in a dictionary for access)
                 # calls db_utils.select_pet() which returns the location too
                 # weatherapi.com allows for a town name or postcode to be the parameter
                 # requests.get("http://api.weatherapi.com/v1/current.json", params = {"key": apikey (will be in .env), "q":location}
 """ Pet stages class """
-# build_tree() -> builds the tree after calling db_utils.select_all_evolutions stores in dictionary
+class PetStage:
+    def __init__(self, stage_id, stage_name, theme, chores_required, parent_stage_id):
+        self.id = stage_id
+        self.name = stage_name
+        self.theme = theme
+        self.chores_required = chores_required
+        self.parent_stage_id = parent_stage_id
+        self.parent = None
+        self.children = []
 
-# get_future_stages() -> gets all the pet's evolution options from build_tree()
+    # Tree structure methods adapted from Code with Josh on Youtube
+    def add_child(self, child_node):
+        """ add child to current object """
+        if child_node is None:
+            raise ValueError("There should be a value")
+
+        child_node.parent = self
+        self.children.append(child_node)
+
+    def is_root(self):
+        """ starting stage which has no parent_stage_id, returns True """
+        return self.parent_stage_id is None
+
+    def is_leaf(self):
+        """ last stage of evolution with no children, returns True """
+        return len(self.children) == 0
+
+    @staticmethod
+    def build_tree():
+        """builds and returns the evolution tree linking parent to children as a dictionary"""
+        db_stages = db_utils.select_all_evolutions()
+        stages = {}
+        for current_row in db_stages:
+            # turning each row in the dict into an object then adding to a dictionary for easy lookup
+            node = PetStage(current_row["stage_id"],
+                            current_row["stage_name"],
+                            current_row["theme"],
+                            current_row["chores_required"],
+                            current_row["parent_stage_id"])
+            stages[node.id] = node
+
+        starting_stage = None
+        for node in stages.values():
+            if node.is_root():
+                starting_stage = node
+                continue
+            parent = stages[node.parent_stage_id]
+            parent.add_child(node)
+        return stages, starting_stage      
+
+    def get_future_stages(self):
+        """ Recursion, returns every stage below this object.
+            Stops at the base case - last evolution which has no children"""
+        if self.is_leaf():
+            return []
+        future_stages = []
+        for child in self.children:
+            # adds child to future_stages
+            future_stages.append(child)
+            # runs the function again adding every stage below this child
+            future_stages.extend(child.get_future_stages())
+        return future_stages
+
+if __name__ == "__main__":
+    stages, starting_stage = PetStage.build_tree()
+
+    print(f"Root: {starting_stage.name}")
+
+    for child in starting_stage.children:
+        print(f"Child: {child.name}")
+
+    future = starting_stage.get_future_stages()
+    print(f"Future stages from root: {[stage.name for stage in future]}")
+
+    princess_cat = stages[3]
+    print(f"{princess_cat.name} to {[stage.name for stage in princess_cat.get_future_stages()]}")
