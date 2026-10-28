@@ -198,6 +198,7 @@ def evolve_pet(child_id):
     pet = Pet.evolve_pet(pet, stages, chore_count, next_stage_id)
     return jsonify(f"Your pet has evolved!", pet.id)
 
+
 # What is the pet doing now (weather API) and pet.is_asleep() function.
 # Route : '/pet/<int:pet_id>/status'
 @app.route('/pet/<int:pet_id>/status')
@@ -224,8 +225,16 @@ def get_pet_status(pet_id):
     # Determine the pet's mood.
     mood = pet_mood(condition)
 
+    # Creating a pet object using the required attributes.
+
+    pet = Pet(
+        pet_id=pet_data["pet_id"],
+        pet_name=pet_data["pet_name"],
+        child_id=pet_data["child_id"],
+        current_stage_id=pet_data["current_stage_id"]
+    )
+
     # Determine whether the pet is asleep.
-    pet = Pet(pet_id=pet_id) # This passes the pet ID from your Flask route into the class.
     is_asleep = pet.is_asleep()
     
     if is_asleep:
@@ -233,10 +242,11 @@ def get_pet_status(pet_id):
     else:
         sleep_message = "The pet is awake."
 
-    return jsonify({"pet_id": pet.pet_id,
+    return jsonify({"pet_id": pet_id,
                     "location": city_name,
                     "mood": mood,
                     "sleep_message": sleep_message}), 200
+
 
     
 # To be able to run it:  
