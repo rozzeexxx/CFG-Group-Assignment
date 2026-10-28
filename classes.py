@@ -1,5 +1,8 @@
 """ classes live here with their methods, for the sql part of the queries they live in db_utils"""
 import db_utils
+from db_utils import get_connection
+from datetime import datetime, time # Used in the Pet class.
+
 """ User class (the parent class that the below inherit from) """
 # __init__
 
@@ -42,6 +45,12 @@ class Pet:
         self.name = pet_name
         self.child_id = child_id
         self.current_stage_id = current_stage_id
+
+    def is_asleep(self):
+    # Get the current time.
+        current_time = datetime.now().time()
+
+        return current_time >= time(22, 0) or current_time < time(6, 0)
 
     @staticmethod
     def create(pet_name, child_id, current_stage_id):
