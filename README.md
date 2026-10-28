@@ -14,6 +14,10 @@ Install python-dotenv to load environment variables from your .env file:
 
 pip install python-dotenv
 
+Install requests to send HTTP requests to the OpenWeatherMap API:
+
+python -m pip install requests
+
 ### 2. Configure environment variables
 
 Create a file named .env in the project root directory and add your MySQL connection details:
@@ -24,6 +28,7 @@ Create a file named .env in the project root directory and add your MySQL connec
     DB_USER="your credentials"
     DB_PASSWORD="your credentials"
     DB_NAME=group_project
+    API_KEY="your credentials"
 
 Replace the example values with your own MySQL credentials. Do not commit your .env file to Git. Add .env to your .gitignore file to protect your credentials.
 
@@ -32,21 +37,20 @@ Run `python db_utils.py` to verify that your MySQL credentials are correct.
 
 ### 4. Create the database and tables
 
-Once the connection has been verified, run:
+Once the connection has been verified, run `python create_database.py`.
 
-`python create_database.py`
-
-This creates the group_project database if it doesn't already exist and creates the required tables.
-
+This creates the group_project database if it doesn't already exist and creates the required tables. 
+Once the database had been created, please uncomment the `database": os.getenv("DB_NAME")` in the config.py file.
 
 
-## Team Members & Contributions
-**Lina**
-- Great effort from the team so far – looking forward to delivering the product over the next few weeks!
+### 5. Set up the pet mood feature
 
-**Orsolya**
-- Agreed! Excited to see it all come together over the next few weeks!
+The pet mood feature requires an API key from OpenWeatherMap.
 
-**Samira**
-- Happy to be part of the team and excited to see our project take shape!
+    1. Please create an account at OpenWeatherMap.
+    2. Sign in and go to your API keys page: API Keys.
+    3. Obtain your API key. New keys may take some time to become active.
+    4. Add the key to your .env file using the API_KEY variable described above.
+
+The application uses the OpenWeatherMap API to retrieve weather information for the location stored in the child's database record. The current weather condition is then used to determine the pet's mood.
 

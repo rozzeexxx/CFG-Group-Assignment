@@ -16,6 +16,15 @@ import db_utils
 
 
 """ Child class """
+class Child:
+    def __init__(self, child_id, child_name, parent_id, location):
+        self.child_id = child_id
+        self.child_name = child_name
+        self.parent_id = parent_id
+        self.location = location
+
+# Used in Post method for child creation.
+
 # create() creates child -> calls db_utils.insert_child()
 
 # get_chores() -> calls db_utils.select_all_chores()
