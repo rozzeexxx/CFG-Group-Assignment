@@ -111,7 +111,9 @@ class TestPetStatusRoute(unittest.TestCase):
         
         mock_pet.return_value = {
             "pet_id": 1,
+            "pet_name": "Fluff",
             "child_id": 2,
+            "current_stage_id":1,
             "location": "London" 
         }
         
@@ -125,6 +127,9 @@ class TestPetStatusRoute(unittest.TestCase):
             "pet_id": 1,
             "sleep_message": "The pet is awake."
         })
+
+        # Checks whether the mocked is_asleep() method was called exactly once during the test.
+        mock_is_asleep.assert_called_once()
 
 
 # Tests for deleting a chore that has not been completed
