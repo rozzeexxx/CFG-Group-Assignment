@@ -7,9 +7,29 @@ from datetime import datetime, time # Used in the Pet class.
 # __init__
 
 """Parent class"""
-# create() creates parent -> calls db_utils.insert_parent()
 
-# add_chore() checks child is the parent's, and check val > £0 -> calls db_utils.insert_chore()
+
+class Parent:
+    def __init__(self, parent_id, parent_name):
+        self.parent_id = parent_id
+        self.parent_name = parent_name
+
+    # create() creates parent -> calls db_utils.insert_parent()
+
+    def add_chore(self, chore_name, chore_value, assigned_child_id):
+        """creates a new chore for one of this parent's children, as long as the chore is named, the child belongs to this parent and the value is above £0"""
+        if not chore_name:
+            raise ValueError("Invalid chore name")
+        if chore_value is None or chore_value <= 0:
+            raise ValueError("Chore value must be greater than £0")
+
+        child_data = db_utils.fetch_child_by_id(assigned_child_id)
+        if not child_data or child_data["parent_id"] != self.parent_id:
+            raise ValueError("This child does not belong to this parent")
+
+        new_chore_id = db_utils.insert_chore(chore_name, chore_value, self.parent_id, assigned_child_id)
+        return new_chore_id
+
 
 # set_chore_inactive() -> calls db_utils.select_chore() then db_utils.update_inactive_chore()
 
@@ -32,7 +52,19 @@ class Child:
 
 # get_chores() -> calls db_utils.select_all_chores()
 
-# complete_chore() -> calls db_utils.select_chore() then db_utils.insert_completion()
+    def complete_chore(self, chore_id, status=None):
+        """marks a chore as complete, pending the parent's approval"""
+        chore = db_utils.select_chore(chore_id)
+        if not chore:
+            raise ValueError("Chore not found")
+        if chore["assigned_child_id"] != self.child_id:
+            raise ValueError("This chore is not assigned to this child")
+        if not chore["is_active"]:
+            raise ValueError("This chore is not active")
+
+        new_completion_id = db_utils.insert_completion(chore_id, self.child_id, status)
+        return new_completion_id
+
 
 # get_chore_count() -> calls db_utils.count_approved_chores()
 

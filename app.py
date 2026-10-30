@@ -1,6 +1,6 @@
 """ this is where our endpoints live """
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 import db_utils
 from classes import PetStage
 import mysql.connector
@@ -10,7 +10,7 @@ from db_utils import fetch_child_by_id, fetch_chores_for_child
 from db_utils import get_child_balance, get_chore_count
 from db_utils import get_pet_with_child_city
 from weather_utils import getting_coordinates, getting_weather, pet_mood
-from classes import Child, Pet
+from classes import Child, Parent, Pet
 
 app = Flask(__name__)
 
@@ -114,7 +114,26 @@ def get_balance_and_chores_completed(child_id):
 
 """ Chores routes - Samira & Medha """
 
-# /chores parent adds chore - Medha
+
+# This route allows a parent to create a new chore for one of their children.
+@app.route('/chores', methods=['POST'])
+def add_chore():
+    user_input = request.get_json()
+    parent_id = user_input.get("parent_id")
+    chore_name = user_input.get("chore_name")
+    chore_value = user_input.get("chore_value")
+    assigned_child_id = user_input.get("assigned_child_id")
+
+    # The parent's name isn't needed for this action, so the object is built from the ID supplied in the request.
+    parent = Parent(parent_id, None)
+
+    try:
+        new_chore_id = parent.add_chore(chore_name, chore_value, assigned_child_id)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+    return jsonify({"message": "Chore created successfully", "chore_id": new_chore_id}), 201
+
 
 # /chores/<id> parent deletes a chore that hasn't been completed - Samira
 
@@ -161,7 +180,25 @@ def delete_chore(chore_id):
         return jsonify({"error": "Database error"}), 500
 
 
-# /chores/<id>/complete child marks chore as complete - Medha
+# This route allows a child to mark a chore as complete, pending the parent's approval.
+@app.route('/chores/<int:chore_id>/complete', methods=['POST'])
+def complete_chore(chore_id):
+    user_input = request.get_json()
+    child_id = user_input.get("child_id")
+
+    child_data = fetch_child_by_id(child_id)
+    if not child_data:
+        return jsonify({"message": "Child is not found."}), 404
+
+    child = Child(child_data["child_id"], child_data["child_name"], child_data["parent_id"], child_data["location"])
+
+    try:
+        new_completion_id = child.complete_chore(chore_id)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+
+    return jsonify({"message": "Chore marked as complete, awaiting approval", "completion_id": new_completion_id}), 201
+
 
 """ Completion route - Daisy """
 

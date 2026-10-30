@@ -74,16 +74,41 @@ def modify_query(query, parameter = None):
 # # select_child() -> selects the child row belonging to the parent
 
 # """ Chore related db queries """
-# # insert_chore() -> new chore created
+def insert_chore(chore_name, chore_value, parent_id, assigned_child_id):
+    """creates a new chore and returns the chore_id"""
+    query = """
+            INSERT INTO Chore
+            (chore_name, chore_value, parent_id, assigned_child_id)
+            VALUES (%s, %s, %s, %s)"""
+    parameters = [chore_name, chore_value, parent_id, assigned_child_id]
+    return modify_query(query, parameters)
 
-# # select_chore() -> selects one chore using it's ID
+
+def select_chore(chore_id):
+    """selects one chore using it's ID"""
+    query = """
+            SELECT * FROM Chore
+            WHERE chore_id = %s"""
+    parameters = [chore_id]
+    return fetch_one_query(query, parameters)
+
 
 # # select_all_chores() -> selects all active chores for this child
 
 # # update_inactive_chore() -> updates the chore to inactive
 
 # """ Chore completion related db queries """
-# # insert_completion() -> used when the child is marking a chore as complete (INSERT NOT UPDATE - pending approval by parent)
+def insert_completion(chore_id, child_id, status=None):
+    """used when the child is marking a chore as complete (INSERT NOT UPDATE - pending approval by parent)"""
+    if status is None:
+        status = "pending"
+    query = """
+            INSERT INTO ChoreCompletion
+            (chore_id, child_id, status)
+            VALUES (%s, %s, %s)"""
+    parameters = [chore_id, child_id, status]
+    return modify_query(query, parameters)
+
 
 # # select_completion() -> select one completed chore
 
