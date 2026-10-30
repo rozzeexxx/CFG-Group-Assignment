@@ -231,4 +231,75 @@ def get_pet_with_child_city(pet_id):
     result = fetch(query, (pet_id,), True)
     return result
 
+# --------------------------------------------------------------------------------------------------------------
+# - - -  Chore Completion - - - # 
 
+def select_completion(completion_id):
+   """Selects one completed chore by its ID"""
+   query = """
+        SELECT cc.completion_id, cc.chore_id, cc.child_id, cc.status, c.chore_name, c.chore_value, c.parent_id
+        FROM ChoreCompletion cc
+        JOIN Chore c ON cc.chore_id = c.chore_id
+        WHERE cc.completion_id = %s
+    """
+   return fetch_one_query(query, [completion_id])
+
+def select_pending_completions(parent_id):
+    """Selects all pending completed chores for a specific parent"""
+    query = """
+        SELECT cc.completion_id, cc.chore_id, cc.child_id, cc.status, c.chore_name, c.chore_value, c.parent_id
+        FROM ChoreCompletion cc
+        JOIN Chore c ON cc.chore_id = c.chore_id
+        WHERE c.parent_id = %s AND cc.status = 'pending'
+    """
+    return fetch_all_query(query, [parent_id])
+
+def approve_completion_and_pay(completion_id):
+    """Marks a completed chore as approved and inserts the payment into the transactions section within one single database connection"""
+    with get_connection() as db:
+        with db.cursor(dictionary=True) as cursor:
+            try:
+                # Getting completion details alongside the chore value and child_id
+                cursor.execute("""
+                SELECT cc.completion_id, cc.chore_id, cc.child_id, cc.status, c.chore_value
+                FROM ChoreCompletion cc
+                JOIN Chore c ON cc.chore_id = c.chore_id
+                WHERE cc.completion_id = %s
+                """, (completion_id,))
+                completion = cursor.fetchone()
+
+                if not completion:
+                    raise ValueError("Chore completion not found")
+
+                if completion['status'] != 'pending':
+                    raise ValueError("Chore completion is being reviewed")
+
+                # Updating the ChoreCompletion status to 'approved'
+                cursor.execute("""
+                    UPDATE ChoreCompletion
+                    SET status = 'approved'
+                    WHERE completion_id = %s
+                """, (completion_id,))
+
+                # Inserting the payment into the Transactions table so the child's balance can update
+                cursor.execute("""
+                    INSERT INTO Transactions (child_id, amount)
+                    VALUES (%s, %s)
+                """, (completion['child_id'], completion['chore_value']))
+
+                db.commit()
+                return {"message": "This chore has been approved and your payment has been recorded successfully"}
+            except Exception as error:
+                db.rollback()
+                print(f"Approve and pay has failed: {error}")
+                raise 
+
+
+def reject_completion(completion_id):
+    """Parent rejects completion of chore, completion updated to rejected"""
+    query = """
+        UPDATE ChoreCompletion
+        SET status = 'rejected'
+        WHERE completion_id = %s
+    """
+    return modify_query(query, [completion_id])
