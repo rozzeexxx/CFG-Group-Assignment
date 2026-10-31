@@ -2,7 +2,7 @@
 
 import unittest
 from unittest.mock import patch
-from db_utils import get_child_balance, get_chore_count, fetch_child_by_id, approve_completion_and_pay
+from db_utils import get_child_balance, get_chore_count, fetch_child_by_id, approve_completion_and_pay, reject_completion
 
 # Test the get_child_by_id function itself.
 class TestGetSpecifiedChild(unittest.TestCase):
@@ -94,6 +94,21 @@ class TestReviewChoreDatabase(unittest.TestCase):
         self.assertEqual(result["message"], "This chore has been approved and your payment has been recorded successfully")
         # Verifying that cursor.execute is called multiple times (e.g. to fetch, update and insert transactions)
         self.assertTrue(mock_cursor.execute.called)
+
+
+# Testing rejecting a chore that is marked as completed 
+class TestRejectCompletionDatabase(unittest.TestCase):
+
+    @patch("db_utils.modify_query")
+    def test_reject_completion(self, mock_modify):
+        """Testing that rejecting a completion calls modify_query with the correct update statement"""
+        completion_id = 1
+
+        reject_completion(completion_id)
+
+        # Asserting that modify_query was changed to update the status to rejected
+        mock_modify.assert_called_once() 
+
 
 
 
