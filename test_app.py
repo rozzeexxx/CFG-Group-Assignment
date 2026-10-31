@@ -260,3 +260,20 @@ class TestReviewChoreRoute(unittest.TestCase):
 
     # Expecting a bad request status code for inputting invalid info
         self.assertEqual(response.status_code, 400) 
+
+# Testing rejecting a chore 
+   
+    @patch("app.Parent.review_chore")
+    def test_review_chore_rejection_success(self, mock_review):
+        """Testing rejecting a chore that has been completed"""
+        response = self.client.post(
+            "/completions/1/review",
+            json={"status": "rejected"}
+    )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json(),
+            {"message": "Chore 1 is rejected"}
+    )
+        mock_review.assert_called_once_with(1, "rejected")
