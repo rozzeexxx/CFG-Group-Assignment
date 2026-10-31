@@ -2,6 +2,7 @@
 import db_utils
 from db_utils import get_connection
 from datetime import datetime, time # Used in the Pet class.
+from db_utils import select_pending_completions, approve_completion_and_pay, reject_completion 
 
 """ User class (the parent class that the below inherit from) """
 # __init__
@@ -29,6 +30,31 @@ class Parent:
 
         new_chore_id = db_utils.insert_chore(chore_name, chore_value, self.parent_id, assigned_child_id)
         return new_chore_id
+
+    # Calls the database to fetch all chores waiting for approval from a parent
+    @staticmethod
+    def get_pending_completions(parent_id):
+        """Selects all pending completed chores for the parent to review"""
+        return db_utils.select_pending_completions(parent_id)
+
+    # Makes sure a chore has been completed (e.g. the record exists) before proceeding
+    @staticmethod
+    def review_chore(completion_id, status):
+        """Reviews when a chore is complete: Selects it first, then will either approve and pay, or reject the chore, based on the status"""
+        completion = db_utils.select_completion(completion_id)
+        if not completion:
+            raise ValueError("Not found: Chore not complete") 
+        # Branches based on whether the parent has approved or rejected the chosen chore
+        if status == 'approved':
+            # Approves updated status to 'approved' AND records the payment transaction in one step
+            return db_utils.approve_completion_and_pay(completion_id)
+        elif status == 'rejected':
+            # If the chore is rejected, the completion status will change to 'rejected' 
+            return db_utils.reject_completion(completion_id)
+        else:
+            raise ValueError("Invalid status. A chore must be either 'approved' or 'rejected'. ")
+
+        
 
 
 # set_chore_inactive() -> calls db_utils.select_chore() then db_utils.update_inactive_chore()

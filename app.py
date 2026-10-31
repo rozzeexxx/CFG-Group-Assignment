@@ -203,6 +203,20 @@ def complete_chore(chore_id):
 """ Completion route - Daisy """
 
 # /completions/<id>/review - parent approves and pays, or rejects a completion - Daisy
+@app.route('/completions/<int:completion_id>/review', methods=['POST'])
+def review_chore_route(completion_id):
+    user_input = request.get_json()
+    status = user_input.get("status") if user_input else None 
+
+    try: 
+        # Calling the Parent class method 
+        Parent.review_chore(completion_id, status)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        return jsonify({"error": "An internal error has occured"}), 500
+
+    return jsonify({"message": f"Chore {completion_id} is {status}"}), 200 
 
 """ Pet routes - Roselle & Orsi """
 stages, starting_stage = PetStage.build_tree()

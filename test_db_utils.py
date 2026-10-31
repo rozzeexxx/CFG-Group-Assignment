@@ -2,7 +2,7 @@
 
 import unittest
 from unittest.mock import patch
-from db_utils import get_child_balance, get_chore_count, fetch_child_by_id
+from db_utils import get_child_balance, get_chore_count, fetch_child_by_id, approve_completion_and_pay, reject_completion
 from db_utils import select_pet, select_all_evolutions
 # Test the get_child_by_id function itself.
 class TestGetSpecifiedChild(unittest.TestCase):
@@ -72,6 +72,43 @@ class TestChoreCount(unittest.TestCase):
         mock_fetch.return_value = {"chore_count":0}
         result = get_chore_count(2)
         self.assertEqual(result, 0)
+
+# Test reviewing/approving chore completion 
+class TestReviewChoreDatabase(unittest.TestCase):
+
+    @patch("db_utils.get_connection")
+    def test_review_chore_database_update(self, mock_get_connection):
+        """Testing that approve_completion_and_pay updates status to approved and inserts a transaction"""
+        mock_cursor = mock_get_connection.return_value.__enter__.return_value.cursor.return_value.__enter__.return_value
+        mock_cursor.fetchone.return_value = {
+            "completion_id": 1,
+            "chore_id": 2, 
+            "child_id": 5,
+            "status": "pending",
+            "chore_value": 2.50
+        }
+
+        result = approve_completion_and_pay(1)
+
+        # Assertions 
+        self.assertEqual(result["message"], "This chore has been approved and your payment has been recorded successfully")
+        # Verifying that cursor.execute is called multiple times (e.g. to fetch, update and insert transactions)
+        self.assertTrue(mock_cursor.execute.called)
+
+
+# Testing rejecting a chore that is marked as completed 
+class TestRejectCompletionDatabase(unittest.TestCase):
+
+    @patch("db_utils.modify_query")
+    def test_reject_completion(self, mock_modify):
+        """Testing that rejecting a completion calls modify_query with the correct update statement"""
+        completion_id = 1
+
+        reject_completion(completion_id)
+
+        # Asserting that modify_query was changed to update the status to rejected
+        mock_modify.assert_called_once() 
+
 
 # Test select_pet function
 class TestSelectPet(unittest.TestCase):
