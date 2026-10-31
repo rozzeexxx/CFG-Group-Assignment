@@ -1,6 +1,7 @@
 import unittest
 from unittest.mock import patch
-from app import app
+from app import app, stages
+from classes import Pet
 
 #------------------------------------------   Tests related to the child routes and pet's mood.   ------------------------------------------------------
 
@@ -205,6 +206,184 @@ class TestDeleteChore(unittest.TestCase):
         # Test that the database delete function was not called
         mock_modify.assert_not_called()
 
+# Pet related tests------------------------------------------------------
+# Test for getting all the future stages of child's pet
+class TestFutureStages(unittest.TestCase):
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    @patch("app.PetStage.get_future_stages")
+    @patch("app.Pet.load")
+    def test_future_stages_for_this_pet(self, mock_load, mock_future):
+        # mocked selected pet returned as an object (on starter stage)
+        mock_load.return_value = Pet(1, "Fluffy", 1, 1)
+        # mocked future stages to be princess cat and queen cat as a list
+        mock_future.return_value = [stages[3], stages[6]]
+
+        # testing getting the response and data for calling the future endpoint for child 1
+        response = self.client.get("/pet/1/future")
+        data = response.get_json()
+        # tests that the Pet.load mock method was called from the endpoint with the parameter 1
+        mock_load.assert_called_once_with(1)
+        # checking response is a success
+        self.assertEqual(response.status_code, 200)
+        # checking that the returned data is the future stages on the princesses theme
+        self.assertEqual(data, [
+            {"stage_id": 3, "stage_name": 'Princess Kitten', "theme": 'Princesses',"chores_required": 10, "parent_stage_id": 1},
+            {"stage_id": 6, "stage_name": 'Queen Cat', "theme": 'Princesses',"chores_required": 25, "parent_stage_id": 3}
+        ])
+
+    @patch("app.Pet.load")
+    def test_no_pet(self, mock_load):
+        # mock that there is no pet returned
+        mock_load.return_value = None
+
+        response = self.client.get("/pet/1/future")
+        data = response.get_json()
+        mock_load.assert_called_once_with(1)
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(data, {"error": "You do not have a pet"})
+
+    @patch("app.PetStage.get_future_stages")
+    @patch("app.Pet.load")
+    def test_no_more_evolutions(self, mock_load, mock_future):
+        # mocked selected pet returned as object on the last stage
+        mock_load.return_value = Pet(1, "Fluffy", 1, 6)
+        # mocked future stages to be none as its the last evolution
+        mock_future.return_value = []
+
+        # testing getting the response and data for calling the future endpoint for child 1
+        response = self.client.get("/pet/1/future")
+        data = response.get_json()
+        # tests that the Pet.load mock method was called from the endpoint with the parameter 1
+        mock_load.assert_called_once_with(1)
+        # checking response failed
+        self.assertEqual(response.status_code, 404)
+        # checking that the returned data gives an error since it's the last stage
+        self.assertEqual(data, {"error": 'There are no more evolutions for this pet'})
+
+# Test for evolving the pet
+class TestEvolvePet(unittest.TestCase):
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    @patch("app.db_utils.get_chore_count")
+    @patch("app.Pet.load")
+    @patch("app.Pet.evolve_pet")
+    def test_evolving_pet(self, mock_evolve, mock_load, mock_chore_count):
+        # mock selected pet with enough chores to evolve to the next stage Princess Kitten
+        mock_load.return_value = Pet(1, "Fluffy", 1, 1)
+        mock_chore_count.return_value = 10
+        mock_evolve.return_value = Pet(1, "Fluffy", 1, 3)
+
+        # testing getting the response and data for calling the evolve endpoint for child 1 with the next_stage_id for post method
+        response = self.client.post("/pet/1/evolve", json={"next_stage_id": 3})
+        data = response.get_json()
+        # checks that the pet was loaded with child_id 1
+        mock_load.assert_called_once_with(1)
+        # checks that evolve_pet was called with the current pet object, the stages, chore count, and next_stage_id
+        mock_evolve.assert_called_once_with(mock_load.return_value, stages, 10, 3)
+
+        # checking it's a success
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(data, {"message": 'Your pet has evolved to the next stage!', "stage_name": 'Princess Kitten'})
+
+    @patch("app.db_utils.get_chore_count")
+    @patch("app.Pet.load")
+    @patch("app.Pet.evolve_pet")
+    def test_not_enough_chores(self, mock_evolve, mock_load, mock_chore_count):
+        mock_load.return_value = Pet(1, "Fluffy", 1, 1)
+        mock_chore_count.return_value = 1
+        mock_evolve.side_effect = ValueError("You need to complete 9 more chores to evolve.")
+
+        # testing getting the response and data for calling the evolve endpoint for child 1 with the next_stage_id for post method
+        response = self.client.post("/pet/1/evolve", json={"next_stage_id": 3})
+        data = response.get_json()
+        # checks that the pet was loaded with child_id 1
+        mock_load.assert_called_once_with(1)
+        # checks that evolve_pet was called with the current pet object, the stages, chore count, and next_stage_id
+        mock_evolve.assert_called_once_with(mock_load.return_value, stages, 1, 3)
+
+        # checking it failed
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(data, {"error": "You need to complete 9 more chores to evolve."})
+
+    @patch("app.db_utils.get_chore_count")
+    @patch("app.Pet.load")
+    @patch("app.Pet.evolve_pet")
+    def test_no_stage_selected(self, mock_evolve, mock_load, mock_chore_count):
+        mock_load.return_value = Pet(1, "Fluffy", 1, 1)
+        mock_chore_count.return_value = 10
+
+        # testing getting the response and data for calling the evolve endpoint for child 1 with no next_stage_id
+        response = self.client.post("/pet/1/evolve", json={})
+        data = response.get_json()
+        # checks that the pet was loaded with child_id 1
+        mock_load.assert_called_once_with(1)
+        # checks that evolve_pet was not called since the user didn't input a next_stage_id
+        mock_evolve.assert_not_called()
+
+        # checking it failed
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(data, {"error": "You need to select a stage"})
+
+    @patch("app.db_utils.get_chore_count")
+    @patch("app.Pet.load")
+    @patch("app.Pet.evolve_pet")
+    def test_invalid_stage(self, mock_evolve, mock_load, mock_chore_count):
+        mock_load.return_value = Pet(1, "Fluffy", 1, 1)
+        mock_chore_count.return_value = 10
+        mock_evolve.side_effect = KeyError("This stage does not exist")
+
+        # testing getting the response and data for calling the evolve endpoint for child 1 with the next_stage_id that does not exist
+        response = self.client.post("/pet/1/evolve", json={"next_stage_id": 999})
+        data = response.get_json()
+        # checks that the pet was loaded with child_id 1
+        mock_load.assert_called_once_with(1)
+        # checks that evolve_pet was called with the current pet object, the stages, chore count, and next_stage_id
+        mock_evolve.assert_called_once_with(mock_load.return_value, stages, 10, 999)
+
+        # checking it failed
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(data, {"error": "This stage does not exist"})
+
+    @patch("app.db_utils.get_chore_count")
+    @patch("app.Pet.load")
+    @patch("app.Pet.evolve_pet")
+    def test_skipping_stages(self, mock_evolve, mock_load, mock_chore_count):
+        mock_load.return_value = Pet(1, "Fluffy", 1, 1)
+        mock_chore_count.return_value = 100
+        mock_evolve.side_effect = ValueError("That stage isn't available")
+
+        # testing getting the response and data for calling the evolve endpoint for child 1 with the next_stage_id that isn't its child stage
+        response = self.client.post("/pet/1/evolve", json={"next_stage_id": 6})
+        data = response.get_json()
+        # checks that the pet was loaded with child_id 1
+        mock_load.assert_called_once_with(1)
+        # checks that evolve_pet was called with the current pet object, the stages, chore count, and next_stage_id
+        mock_evolve.assert_called_once_with(mock_load.return_value, stages, 100, 6)
+
+        # checking it failed
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(data, {"error": "That stage isn't available"})
+
+    @patch("app.Pet.evolve_pet")
+    @patch("app.Pet.load")
+    def test_no_pet(self, mock_load, mock_evolve):
+        # mock that there is no pet returned
+        mock_load.return_value = None
+
+        response = self.client.post("/pet/1/evolve", json={"next_stage_id": 3})
+        data = response.get_json()
+        mock_load.assert_called_once_with(1)
+        # tests that evolve_pet was not called since the child has no pet
+        mock_evolve.assert_not_called()
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(data, {"error": "You do not have a pet"})
 
 
 if __name__ == "__main__":

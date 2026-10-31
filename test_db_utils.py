@@ -3,7 +3,7 @@
 import unittest
 from unittest.mock import patch
 from db_utils import get_child_balance, get_chore_count, fetch_child_by_id
-
+from db_utils import select_pet, select_all_evolutions
 # Test the get_child_by_id function itself.
 class TestGetSpecifiedChild(unittest.TestCase):
 
@@ -73,6 +73,26 @@ class TestChoreCount(unittest.TestCase):
         result = get_chore_count(2)
         self.assertEqual(result, 0)
 
+# Test select_pet function
+class TestSelectPet(unittest.TestCase):
+    @patch("db_utils.fetch_one_query")
+    def test_select_pet(self, mock_fetch):
+
+        mock_fetch.return_value = {
+            "pet_id": 1,
+            "pet_name": 'Fluffy',
+            "child_id": 2,
+            "current_stage_id": 3,
+            "location": 'London'
+        }
+
+        result = select_pet(2)
+
+        self.assertEqual(result["pet_id"],1)
+        self.assertEqual(result["pet_name"], 'Fluffy')
+        self.assertEqual(result["child_id"], 2)
+        self.assertEqual(result["current_stage_id"], 3)
+        self.assertEqual(result["location"], 'London')
 
 
 if __name__ == "__main__":
