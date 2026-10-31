@@ -209,3 +209,54 @@ class TestDeleteChore(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+# Tests for reviewing chore completion (either approving or rejecting) - Daisy 
+# Approving a chore
+class TestReviewChoreRoute(unittest.TestCase):
+
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    @patch("app.Parent.review_chore")
+    def test_review_chore_success(self, mock_review):
+        """Test successfully approving a chore completion"""
+        response = self.client.post(
+            "/completions/1/review",
+            json={"status": "approved"}
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.get_json(),
+            {"message": "Chore 1 is approved"}
+        )
+        mock_review.assert_called_once_with(1, "approved")
+
+# Rejecting a chore 
+    @patch("app.Parent.review_chore")
+    def test_review_chore_rejection_success(self, mock_review):
+        """Test rejecting a chore completion"""
+        response = self.client.post(
+        "/completions/1/review", 
+        json={"status": "rejected"}
+    )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+        response.get_json(),
+        {"message": "Chore 1 is rejected"}
+    )
+        mock_review.assert_called_once_with(1, "rejected")
+
+# Testing for an invalid status 
+
+    def test_review_chore_invalid_status(self):
+        """Testing that submitting an invalid status e.g. not approved or rejected will return a 400 error"""
+        response = self.client.post(
+            "/completions/1/review",
+            json={"status": "super_approved"}
+      )
+
+    # Expecting a bad request status code for inputting invalid info
+        self.assertEqual(response.status_code, 400) 
