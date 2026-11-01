@@ -232,12 +232,22 @@ def pet_creation(child_id):
 @app.route('/pet/<int:child_id>/future', methods = ["GET"])
 def future_stages(child_id):
     pet = Pet.load(child_id)
+    if pet is None:
+        return jsonify({"error": 'You do not have a pet'}), 404
     current_stage = stages[pet.current_stage_id]
     futures_object = PetStage.get_future_stages(current_stage)
+    if not futures_object:
+        # using not here because it should return an empty list
+        return jsonify({"error": 'There are no more evolutions for this pet'}), 404
     futures_list = []
     for stage in futures_object:
-        futures_list.append({"stage"})
-    return jsonify(futures_list)
+        # as each stage is an Object I need to manually create a dict here from the object attributes to pass through json
+        futures_list.append({"stage_id": stage.id,
+                             "stage_name": stage.name,
+                             "theme": stage.theme,
+                             "chores_required": stage.chores_required,
+                             "parent_stage_id": stage.parent_stage_id})
+    return jsonify(futures_list), 200
 
 @app.route('/pet/<int:child_id>/evolve', methods = ["POST"])
 def evolve_pet(child_id):
@@ -245,7 +255,7 @@ def evolve_pet(child_id):
     user_input = request.get_json()
     next_stage_id = user_input.get("next_stage_id")
     if next_stage_id is None:
-        return jsonify({"error": 'You need to select a stage'})
+        return jsonify({"error": 'You need to select a stage'}), 400
     pet = Pet.load(child_id)
     if pet is None:
         return jsonify({"error": 'You do not have a pet'}), 404
@@ -255,7 +265,7 @@ def evolve_pet(child_id):
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     else:
-        return jsonify(f"Your pet has evolved!", pet.id)
+        return jsonify(f"Your pet has evolved!"), 200
 
 
 # What is the pet doing now (weather API) and pet.is_asleep() function.
