@@ -265,7 +265,7 @@ def evolve_pet(child_id):
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
     else:
-        return jsonify(f"Your pet has evolved!"), 200
+        return jsonify({"message": 'Your pet has evolved to the next stage!', "stage_name": stages[next_stage_id].name}), 200
 
 
 # What is the pet doing now (weather API) and pet.is_asleep() function.
