@@ -73,7 +73,21 @@ while True:
 
         if action == "5":
             child_id = int(input("What is your child's id number?: "))
-            chore_id = int(input("What completed chore do you want to review?: "))
+            completion_id = int(input("What is the completion ID of the chore you want to review?: "))
+            status = input("Would you like to approve or reject this chore?: ").lower().strip()
+
+            response = requests.post(
+                f"http://127.0.0.1:5000/completions/{completion_id}/review",
+                json={
+                    "status": status
+                }
+            )
+
+            print(response.json())
+
+
+
+        
 
 
         if action == "7":
