@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 from app import app, stages
 from classes import Pet
+import mysql.connector
 
 #------------------------------------------   Tests related to the child routes and pet's mood.   ------------------------------------------------------
 
@@ -385,9 +386,49 @@ class TestEvolvePet(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(data, {"error": "You do not have a pet"})
 
+class TestCreatePet(unittest.TestCase):
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
 
-if __name__ == "__main__":
-    unittest.main()
+    @patch("app.Pet.create")
+    def test_pet_create(self, mock_create):
+        # mock that this method creates the child's pet as an object
+        mock_create.return_value = Pet(1, "Fluffy", 1, 1)
+        # testing the response and data when calling the create endpoint with user input Fluffy as the name
+        response = self.client.post("/pet/1/create", json={"pet_name": 'Fluffy'})
+        data = response.get_json()
+        # making sure it is called only once with the name, child_id, and starting_stage_id (which is 1 for the kitten)
+        mock_create.assert_called_once_with("Fluffy", 1, 1)
+        # checking the creation was a success
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(data, {"message": 'Your kitten Fluffy has been born!', "pet_id": 1})
+
+    @patch("app.Pet.create")
+    def test_already_have_a_pet(self, mock_create):
+        # mock that this method does not create a pet object
+        mock_create.side_effect = mysql.connector.IntegrityError("You already have a pet")
+        # testing the response and data when calling the create endpoint with user input Fluffy as the name
+        response = self.client.post("/pet/1/create", json={"pet_name": 'Fluffy'})
+        data = response.get_json()
+        # making sure it is called only once with the name, child_id, and starting_stage_id (which is 1 for the kitten)
+        mock_create.assert_called_once_with("Fluffy", 1, 1)
+        # checking the creation was a failure
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(data, {"error": 'You already have a pet'})   
+
+    @patch("app.Pet.create")
+    def test_invalid_name(self, mock_create):
+        # mock that this method does not create a pet object
+        mock_create.side_effect = ValueError("Invalid name")
+        # testing the response and data when calling the create endpoint with no user input
+        response = self.client.post("/pet/1/create", json={})
+        data = response.get_json()
+        # making sure it is called only once with no name, child_id, and starting_stage_id (which is 1 for the kitten)
+        mock_create.assert_called_once_with(None, 1, 1)
+        # checking the creation was a failure
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(data, {"error": 'Invalid name'}) 
 
 # Tests for reviewing chore completion (either approving or rejecting) - Daisy 
 # Approving a chore
@@ -456,3 +497,7 @@ class TestReviewChoreRoute(unittest.TestCase):
             {"message": "Chore 1 is rejected"}
     )
         mock_review.assert_called_once_with(1, "rejected")
+
+
+if __name__ == "__main__":
+    unittest.main()

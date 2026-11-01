@@ -226,11 +226,20 @@ def pet_creation(child_id):
     """ This endpoint is called to create the child's pet """
     user_input = request.get_json()
     pet_name = user_input.get("pet_name")
-    pet = Pet.create(pet_name, child_id, starting_stage.id)
-    return jsonify(f"Your kitten {pet_name} has been born!", pet.id)
+    try:
+        pet = Pet.create(pet_name, child_id, starting_stage.id)
+    except ValueError as error:
+        # this exception catches the invalid name error
+        return jsonify({"error": str(error)}), 400
+    except mysql.connector.IntegrityError:
+        # this exception catches if the child already has a pet since they can only have one
+        return jsonify({"error": 'You already have a pet'}), 409
+    else:
+        return jsonify({"message": f'Your kitten {pet_name} has been born!',"pet_id": pet.id}), 201
 
 @app.route('/pet/<int:child_id>/future', methods = ["GET"])
 def future_stages(child_id):
+    """ This route is called to show the user all the future options for evolutions on their pet """
     pet = Pet.load(child_id)
     if pet is None:
         return jsonify({"error": 'You do not have a pet'}), 404
@@ -263,6 +272,7 @@ def evolve_pet(child_id):
     try:
         pet = Pet.evolve_pet(pet, stages, chore_count, next_stage_id)
     except ValueError as error:
+        # exception here incase evolve pet fails
         return jsonify({"error": str(error)}), 400
     else:
         return jsonify({"message": 'Your pet has evolved to the next stage!', "stage_name": stages[next_stage_id].name}), 200
