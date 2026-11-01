@@ -200,6 +200,13 @@ while True:
         8: Log out
         9: Quit""")
 
+        if action == "1":
+            response = requests.get(
+                f"http://127.0.0.1:5000/child/{user_id}/chores"
+            )
+
+            print(response.json())
+
         if action == "4":
             pet_id = create_pet(user_id)
 
