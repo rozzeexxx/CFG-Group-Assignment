@@ -99,6 +99,25 @@ def evolve_pet(user_id):
         print(f"Could not connect: {error}")
         return
 
+def add_chore(user_id):
+    """allows a parent to assign a chore to their child"""
+    child_id = int(input("What is your child's id number?: "))
+    chore_name = input("What chore would you like to assign to them?: ")
+    chore_value = float(input("How much money should your child earn for completing this chore?: "))
+
+    response = requests.post(
+        "http://127.0.0.1:5000/chores",
+        json={
+            "parent_id": user_id,
+            "chore_name": chore_name,
+            "chore_value": chore_value,
+            "assigned_child_id": child_id
+        }
+    )
+    print(response.json())
+
+    
+
 while True:
     user_id, role = start_menu()
     if role == "parent":
@@ -119,21 +138,7 @@ while True:
             # will just need parent_id, child_name, location to add child to send to endpoint for DB
 
         if action == "2":
-            child_id = int(input("What is your child's id number?: ")) # this is a limitation as we don't have a get_children route. If we have time we can add this
-            chore_name = input("What chore would you like to assign to them?: ")
-            chore_value = float(input("How much money should your child earn for completing this chore?: "))
-
-            response = requests.post(
-                "http://127.0.0.1:5000/chores",
-                json={
-                    "parent_id": user_id,
-                    "chore_name": chore_name,
-                    "chore_value": chore_value,
-                    "assigned_child_id": child_id
-                }
-            )
-
-            print(response.json())
+            add_chore(user_id)
 
         
         if action == "3":
