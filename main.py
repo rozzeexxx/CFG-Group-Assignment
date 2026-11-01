@@ -85,6 +85,17 @@ while True:
 
             print(response.json())
 
+        if action == "6":
+            child_id = int(input("What is your child's id number?: "))
+
+            response = requests.get(
+                f"http://127.0.0.1:5000/child/{child_id}/summary"
+            )
+
+            print(response.json())
+
+        
+
 
 
         
