@@ -252,13 +252,13 @@ def future_stages(child_id):
 @app.route('/pet/<int:child_id>/evolve', methods = ["POST"])
 def evolve_pet(child_id):
     """ This endpoint is called to evolve the child's pet """
+    pet = Pet.load(child_id)
+    if pet is None:
+        return jsonify({"error": 'You do not have a pet'}), 404
     user_input = request.get_json()
     next_stage_id = user_input.get("next_stage_id")
     if next_stage_id is None:
         return jsonify({"error": 'You need to select a stage'}), 400
-    pet = Pet.load(child_id)
-    if pet is None:
-        return jsonify({"error": 'You do not have a pet'}), 404
     chore_count = db_utils.get_chore_count(child_id)
     try:
         pet = Pet.evolve_pet(pet, stages, chore_count, next_stage_id)
