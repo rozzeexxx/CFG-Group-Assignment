@@ -1,4 +1,6 @@
 """ User interface, main loop for user interaction with the app """
+import requests
+from tabulate import tabulate
 
 def start_menu():
     """ logging in using id or creating a new parent
@@ -21,6 +23,82 @@ def start_menu():
         else:
             print("Invalid answer")
 
+def create_pet(user_id):
+    """ creates the child's pet if they haven't done so """
+    name = input("What would you like to name your kitten?: ").strip()
+    try:
+        response = requests.post(f"http://127.0.0.1:5000/pet/{user_id}/create", json={"pet_name": name})
+        # if the status code is 409, or 400 it'll show the error message the route sent
+        if response.status_code == 409:
+            print(response.json()["error"])
+            return
+        if response.status_code == 400:
+            print(response.json()["error"])
+            return
+        # raises for other errors
+        response.raise_for_status()
+        result = response.json()
+        print(result["message"])
+        return result["pet_id"]
+    except requests.exceptions.HTTPError as error:
+        print(f"Something went wrong: {error}")
+        return
+    except requests.exceptions.RequestException as error:
+        print(f"Could not connect: {error}")
+        return
+
+def get_futures(user_id):
+    """calls the future endpoint and shows future evolutions as a table"""
+    try:
+        response = requests.get(f"http://127.0.0.1:5000/pet/{user_id}/future")
+        # if the status code is 404 it'll show the error message the route sent
+        if response.status_code == 404:
+            print(response.json()["error"])
+            return
+        # raises for other errors
+        response.raise_for_status()
+        future_stages = response.json()
+        # printing this out in a table format using the tabulate method from pypi.org.
+        table = [[row["stage_id"], row["stage_name"], row["theme"], row["chores_required"]] for row in future_stages]
+        print(tabulate(table, headers=["ID", "Name", "Theme", "Chores Required"]))
+        return future_stages
+    except requests.exceptions.HTTPError as error:
+        print(f"Something went wrong: {error}")
+        return
+    except requests.exceptions.RequestException as error:
+        print(f"Could not connect: {error}")
+        return
+
+def evolve_pet(user_id):
+    future_stages = get_futures(user_id)
+    if not future_stages:
+        return
+    # checking they've entered a number
+    try:
+        stage_id = int(input("Enter the id number of the stage you want to evolve to: "))
+    except ValueError as error:
+        print(f"You need to enter a number: {error}")
+        return
+    try:
+        response = requests.post(f"http://127.0.0.1:5000/pet/{user_id}/evolve", json={"next_stage_id": stage_id})
+        # if the status code is 404, or 400 it'll show the error message the route sent
+        if response.status_code == 404:
+            print(response.json()["error"])
+            return
+        if response.status_code == 400:
+            print(response.json()["error"])
+            return
+        # raises for other errors
+        response.raise_for_status()
+        result = response.json()
+        print(result["message"])
+    except requests.exceptions.HTTPError as error:
+        print(f"Something went wrong: {error}")
+        return
+    except requests.exceptions.RequestException as error:
+        print(f"Could not connect: {error}")
+        return
+
 while True:
     user_id, role = start_menu()
     if role == "parent":
@@ -32,7 +110,7 @@ while True:
         4: See pending chores for approval
         5: Approve or reject a pending chore
         6: See a child's balance
-        7: Log out"
+        7: Log out
         8: Quit""")
 
         if action == "1":
@@ -71,11 +149,22 @@ while True:
         1: See your chores
         2: Mark a chore as complete
         3: See your balance
-        4: See what your pet could become
-        5: See what your pet is doing
-        6: Log out
-        7: Quit""")
+        4: Create your pet if you haven't already
+        5: See what your pet could become
+        6: See what your pet is doing
+        7: Evolve your pet
+        8: Log out
+        9: Quit""")
+
+        if action == "4":
+            pet_id = create_pet(user_id)
+
+        if action == "5":
+            get_futures(user_id)
 
         if action == "7":
+            evolve_pet(user_id)
+
+        if action == "9":
             print("Goodbye!")
             break
