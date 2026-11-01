@@ -25,13 +25,13 @@ def start_menu():
 
 def send_request_to_endpoint(method, endpoint, args=None):
     """ this is a helper function to send a request to the endpoint that handles http and request exceptions 
-        How to call example: result = send_request_to_endpoint("post", f"pet/{user_id}/create, {"pet_name": "name})
+        How to call example: result = send_request_to_endpoint("post", f"pet/{user_id}/create, {"pet_name": name})
     """
     try:
         # request method adapted from w3schools
         response = requests.request(method.upper(),f"http://127.0.0.1:5000/{endpoint}", json=args)
-        # if the status code is 409, 400, or 500 it'll show the error message the route sent
-        if response.status_code in [400, 409, 500]:
+        # if the status code is 409, 400, 404, or 500 it'll show the error message the route sent
+        if response.status_code in [400, 409, 404, 500]:
             error = response.json().get("error")
             if error is None:
                 error = response.json().get("message")
@@ -157,13 +157,6 @@ while True:
             )
 
             print(response.json())
-
-        
-
-
-
-        
-
 
         if action == "7":
             start_menu()
