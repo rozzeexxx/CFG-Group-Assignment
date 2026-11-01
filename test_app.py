@@ -336,7 +336,7 @@ class TestEvolvePet(unittest.TestCase):
     def test_invalid_stage(self, mock_evolve, mock_load, mock_chore_count):
         mock_load.return_value = Pet(1, "Fluffy", 1, 1)
         mock_chore_count.return_value = 10
-        mock_evolve.side_effect = KeyError("This stage does not exist")
+        mock_evolve.side_effect = ValueError("This stage does not exist")
 
         # testing getting the response and data for calling the evolve endpoint for child 1 with the next_stage_id that does not exist
         response = self.client.post("/pet/1/evolve", json={"next_stage_id": 999})

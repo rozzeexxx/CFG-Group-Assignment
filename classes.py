@@ -127,11 +127,9 @@ class Pet:
     def evolve_pet(self, stages, chore_count, next_stage_id):
         """ evolves child's pet to next stage provided it's available and chore count conditions are met """
         current_stage = stages[self.current_stage_id]
-        try:
-            next_stage = stages[next_stage_id]
-        except KeyError as error:
-            print(f"This stage does not exist: {error}")
-            raise
+        if next_stage_id not in stages:
+            raise ValueError("This stage does not exist")
+        next_stage = stages[next_stage_id]
         if next_stage not in current_stage.children:
             raise ValueError("That stage isn't available")
         if chore_count >= next_stage.chores_required:

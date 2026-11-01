@@ -244,10 +244,18 @@ def evolve_pet(child_id):
     """ This endpoint is called to evolve the child's pet """
     user_input = request.get_json()
     next_stage_id = user_input.get("next_stage_id")
+    if next_stage_id is None:
+        return jsonify({"error": 'You need to select a stage'})
     pet = Pet.load(child_id)
+    if pet is None:
+        return jsonify({"error": 'You do not have a pet'}), 404
     chore_count = db_utils.get_chore_count(child_id)
-    pet = Pet.evolve_pet(pet, stages, chore_count, next_stage_id)
-    return jsonify(f"Your pet has evolved!", pet.id)
+    try:
+        pet = Pet.evolve_pet(pet, stages, chore_count, next_stage_id)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 400
+    else:
+        return jsonify(f"Your pet has evolved!", pet.id)
 
 
 # What is the pet doing now (weather API) and pet.is_asleep() function.
