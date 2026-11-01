@@ -23,53 +23,54 @@ def start_menu():
         else:
             print("Invalid answer")
 
+def send_request_to_endpoint(method, endpoint, args=None):
+    """ this is a helper function to send a request to the endpoint that handles http and request exceptions 
+        How to call example: result = send_request_to_endpoint("post", f"pet/{user_id}/create, {"pet_name": "name})
+    """
+    try:
+        # request method adapted from w3schools
+        response = requests.request(method.upper(),f"http://127.0.0.1:5000/{endpoint}", json=args)
+        # if the status code is 409, 400, or 500 it'll show the error message the route sent
+        if response.status_code in [400, 409, 500]:
+            error = response.json().get("error")
+            if error is None:
+                error = response.json().get("message")
+            print(error)
+            # returns nothing
+            return
+        # raises for other errors, returns nothing in the exception blocks
+        response.raise_for_status()
+        result = response.json()
+        # returns the result to be used
+        return result
+    except requests.exceptions.HTTPError as error:
+        print(f"Something went wrong: {error}")
+        return
+    except requests.exceptions.RequestException as error:
+        print(f"Could not connect: {error}")
+        return
+
 def create_pet(user_id):
     """ creates the child's pet if they haven't done so """
     name = input("What would you like to name your kitten?: ").strip()
-    try:
-        response = requests.post(f"http://127.0.0.1:5000/pet/{user_id}/create", json={"pet_name": name})
-        # if the status code is 409, or 400 it'll show the error message the route sent
-        if response.status_code == 409:
-            print(response.json()["error"])
-            return
-        if response.status_code == 400:
-            print(response.json()["error"])
-            return
-        # raises for other errors
-        response.raise_for_status()
-        result = response.json()
-        print(result["message"])
-        return result["pet_id"]
-    except requests.exceptions.HTTPError as error:
-        print(f"Something went wrong: {error}")
+    result = send_request_to_endpoint("post", f"pet/{user_id}/create", {"pet_name": name})
+    if result is None:
         return
-    except requests.exceptions.RequestException as error:
-        print(f"Could not connect: {error}")
-        return
+    print(result["message"])
+    return result["pet_id"]
 
 def get_futures(user_id):
     """calls the future endpoint and shows future evolutions as a table"""
-    try:
-        response = requests.get(f"http://127.0.0.1:5000/pet/{user_id}/future")
-        # if the status code is 404 it'll show the error message the route sent
-        if response.status_code == 404:
-            print(response.json()["error"])
-            return
-        # raises for other errors
-        response.raise_for_status()
-        future_stages = response.json()
-        # printing this out in a table format using the tabulate method from pypi.org.
-        table = [[row["stage_id"], row["stage_name"], row["theme"], row["chores_required"]] for row in future_stages]
-        print(tabulate(table, headers=["ID", "Name", "Theme", "Chores Required"]))
-        return future_stages
-    except requests.exceptions.HTTPError as error:
-        print(f"Something went wrong: {error}")
+    future_stages = send_request_to_endpoint("get", f"pet/{user_id}/future")
+    if not future_stages:
         return
-    except requests.exceptions.RequestException as error:
-        print(f"Could not connect: {error}")
-        return
+    # printing this out in a table format using the tabulate method from pypi.org.
+    table = [[row["stage_id"], row["stage_name"], row["theme"], row["chores_required"]] for row in future_stages]
+    print(tabulate(table, headers=["ID", "Name", "Theme", "Chores Required"]))
+    return future_stages
 
 def evolve_pet(user_id):
+    """ evolves the pet as long as it meets the criteria """
     future_stages = get_futures(user_id)
     if not future_stages:
         return
@@ -79,25 +80,10 @@ def evolve_pet(user_id):
     except ValueError as error:
         print(f"You need to enter a number: {error}")
         return
-    try:
-        response = requests.post(f"http://127.0.0.1:5000/pet/{user_id}/evolve", json={"next_stage_id": stage_id})
-        # if the status code is 404, or 400 it'll show the error message the route sent
-        if response.status_code == 404:
-            print(response.json()["error"])
-            return
-        if response.status_code == 400:
-            print(response.json()["error"])
-            return
-        # raises for other errors
-        response.raise_for_status()
-        result = response.json()
-        print(result["message"])
-    except requests.exceptions.HTTPError as error:
-        print(f"Something went wrong: {error}")
+    result = send_request_to_endpoint("post", f"pet/{user_id}/evolve", {"next_stage_id": stage_id})
+    if result is None:
         return
-    except requests.exceptions.RequestException as error:
-        print(f"Could not connect: {error}")
-        return
+    print(f'{result["message"]} You now have a {result["stage_name"]}.')
 
 while True:
     user_id, role = start_menu()
