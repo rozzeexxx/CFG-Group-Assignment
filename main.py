@@ -1,5 +1,5 @@
 """ User interface, main loop for user interaction with the app """
-
+import requests
 def start_menu():
     """ logging in using id or creating a new parent
         known limitation that anyone can log in if they know the id
@@ -43,11 +43,30 @@ while True:
         if action == "2":
             child_id = int(input("What is your child's id number?: ")) # this is a limitation as we don't have a get_children route. If we have time we can add this
             chore_name = input("What chore would you like to assign to them?: ")
-            chore_value = float(input("How much would you like to give them?: "))
+            chore_value = float(input("How much money should your child earn for completing this chore?: "))
 
+            response = requests.post(
+                "http://127.0.0.1:5000/chores",
+                json={
+                    "parent_id": user_id,
+                    "chore_name": chore_name,
+                    "chore_value": chore_value,
+                    "assigned_child_id": child_id
+                }
+            )
+
+            print(response.json())
+
+        
         if action == "3":
-            child_id = int(input("What is your child's id number?: "))
             chore_id = int(input("What chore do you want to delete?: "))
+
+            response = requests.delete(
+                f"http://127.0.0.1:5000/chores/{chore_id}"
+            )
+
+            print(response.json())
+            
 
         if action == "4":
             child_id = int(input("What is your child's id number?: "))
