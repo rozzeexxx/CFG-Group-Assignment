@@ -59,6 +59,61 @@ class TestChildClass(unittest.TestCase):
             "Lisa", 1, "Paris"
         )
 
+# Test the POST route for creating a child.
+class TestCreateChild(unittest.TestCase):
+
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+        # print(app.url_map) - gives you back all the routes in the Flask app - pretty cool.
+
+    @patch("app.Child.create")
+    def test_create_child(self, mock_create):
+
+        mock_create.return_value = Child(
+            5,
+            "Lisa",
+            1,
+            "Paris"
+        )
+
+        response = self.client.post("/child",
+                                    json = {"child_name":"Lisa", 
+                                            "parent_id":1,
+                                            "location":"Paris"})
+
+        self.assertEqual(response.status_code, 201)
+
+        self.assertEqual(response.get_json(),{
+            "message": "Child created successfully.",
+            "child_id": 5,
+            "child_name":"Lisa",
+            "parent_id":1,
+            "location": "Paris"
+        })
+
+        # Check that Child.create() was called correctly.
+        mock_create.assert_called_once_with(
+            "Lisa", 1, "Paris"
+        )
+
+    # What if one of the fields is missing?
+    @patch("app.Child.create")
+    def test_create_child_missing_data(self, mock_create):
+            
+        response = self.client.post("/child", json = {"child_name":"Lisa", 
+                                                      "parent_id":1
+                                                      })
+    
+        self.assertEqual(response.status_code, 400)
+    
+        self.assertEqual(response.get_json(),{
+            "message": "Missing child information."})
+    
+        # Child.create() should not be called.
+        mock_create.assert_not_called()
+
 
 # Test if the child doesn't exist.
 class TestGetSpecifiedChild(unittest.TestCase):
