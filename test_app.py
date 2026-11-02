@@ -1,10 +1,120 @@
 import unittest
 from unittest.mock import patch
 from app import app, stages
-from classes import Pet
+from classes import Child, Pet
 import mysql.connector
 
 #------------------------------------------   Tests related to the child routes and pet's mood.   ------------------------------------------------------
+# Test the methods in the Child class.
+class TestChildClass(unittest.TestCase):
+
+    # Test get_child_by_id()
+    @patch("classes.db_utils.fetch_child_by_id")
+    def test_get_child_by_id(self, mock_fetch):
+
+        mock_fetch.return_value = {
+            "child_id": 1,
+            "child_name": "Emily",
+            "parent_id": 3,
+            "location": "London"
+        }
+
+        child = Child.get_child_by_id(1)
+
+        self.assertIsInstance(child, Child)
+        self.assertEqual(child.child_name, "Emily")
+
+    # Test child doesn't exist
+    @patch("classes.db_utils.fetch_child_by_id")
+    def test_child_not_found(self, mock_fetch):
+
+        mock_fetch.return_value = None
+
+        child = Child.get_child_by_id(999)
+
+        self.assertIsNone(child)
+
+    # Checks if it creates a Child object using the information provided
+    # and correctly interacts with the database function.
+    @patch("classes.db_utils.insert_child")
+    def test_create_child(self, mock_insert):
+
+        #Pretend that the database successfully created the child and returned ID 5.
+        mock_insert.return_value = 5
+
+        # Create the child.
+        child = Child.create("Lisa", 1, "Paris")
+
+        # Check that a Child object was returned.
+        self.assertIsInstance(child, Child)
+
+        # Check the child's attributes.
+        self.assertEqual(child.child_id, 5)
+        self.assertEqual(child.child_name, "Lisa")
+        self.assertEqual(child.parent_id, 1)
+        self.assertEqual(child.location, "Paris")
+
+        # Check that insert_child() was called correctly.
+        mock_insert.assert_called_once_with(
+            "Lisa", 1, "Paris"
+        )
+
+# Test the POST route for creating a child.
+class TestCreateChild(unittest.TestCase):
+
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+        # print(app.url_map) - gives you back all the routes in the Flask app - pretty cool.
+
+    @patch("app.Child.create")
+    def test_create_child(self, mock_create):
+
+        mock_create.return_value = Child(
+            5,
+            "Lisa",
+            1,
+            "Paris"
+        )
+
+        response = self.client.post("/child",
+                                    json = {"child_name":"Lisa", 
+                                            "parent_id":1,
+                                            "location":"Paris"})
+
+        self.assertEqual(response.status_code, 201)
+
+        self.assertEqual(response.get_json(),{
+            "message": "Child created successfully.",
+            "child_id": 5,
+            "child_name":"Lisa",
+            "parent_id":1,
+            "location": "Paris"
+        })
+
+        # Check that Child.create() was called correctly.
+        mock_create.assert_called_once_with(
+            "Lisa", 1, "Paris"
+        )
+
+    # What if one of the fields is missing?
+    @patch("app.Child.create")
+    def test_create_child_missing_data(self, mock_create):
+            
+        response = self.client.post("/child", json = {"child_name":"Lisa", 
+                                                      "parent_id":1
+                                                      })
+    
+        self.assertEqual(response.status_code, 400)
+    
+        self.assertEqual(response.get_json(),{
+            "message": "Missing child information."})
+    
+        # Child.create() should not be called.
+        mock_create.assert_not_called()
+
+
 # Test if the child doesn't exist.
 class TestGetSpecifiedChild(unittest.TestCase):
 
