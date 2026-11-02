@@ -5,7 +5,6 @@ from classes import Pet
 import mysql.connector
 
 #------------------------------------------   Tests related to the child routes and pet's mood.   ------------------------------------------------------
-
 # Test if the child doesn't exist.
 class TestGetSpecifiedChild(unittest.TestCase):
 
@@ -13,7 +12,7 @@ class TestGetSpecifiedChild(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client() # Creates a client that can send simulated HTTP requests to the Flask application.
 
-    @patch("app.fetch_child_by_id")
+    @patch("classes.db_utils.fetch_child_by_id")
     def test_child_not_found(self, mock_child):
         mock_child.return_value = None
 
@@ -29,8 +28,8 @@ class TestGetAllChores(unittest.TestCase):
             app.config["TESTING"] = True
             self.client = app.test_client()
 
-    @patch("app.fetch_chores_for_child")
-    @patch("app.fetch_child_by_id")
+    @patch("app.Child.get_chores")
+    @patch("classes.db_utils.fetch_child_by_id")
     def test_get_all_chores_for_child(self, mock_child, mock_chores):
         
         mock_child.return_value = {
@@ -48,7 +47,7 @@ class TestGetAllChores(unittest.TestCase):
 
         self.assertEqual(response.get_json(), ["Clean bedroom", "Wash dishes"])
 
-    @patch("app.fetch_child_by_id")
+    @patch("classes.db_utils.fetch_child_by_id")
     def test_child_not_found(self, mock_child):
     
         mock_child.return_value = None
@@ -65,9 +64,9 @@ class TestBalance(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
-    @patch("app.get_chore_count")
-    @patch("app.get_child_balance")
-    @patch("app.fetch_child_by_id")
+    @patch("app.Child.get_chore_count")
+    @patch("app.Child.get_balance")
+    @patch("classes.db_utils.fetch_child_by_id")
     def test_get_balance_and_chores_completed(self, mock_child, mock_balance, mock_chore_count):
 
         mock_child.return_value = {
@@ -77,24 +76,25 @@ class TestBalance(unittest.TestCase):
             "location":"London"
         }  
 
-        mock_balance.return_value = "2.50"
+        mock_balance.return_value = 2.50
         mock_chore_count.return_value = 2
 
         response = self.client.get('/child/1/summary')
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.get_json(), {
             "child_id":1,
-            "balance":"2.50",
+            "balance":2.50,
             "completed_chores":2
         })
 
-    @patch("app.fetch_child_by_id")
+    @patch("classes.db_utils.fetch_child_by_id")
     def test_child_not_found(self, mock_child):
         mock_child.return_value = None
     
         response = self.client.get("/child/999/summary")
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.get_json(), {"message": "Child is not found."})
+
 
 # Test if the pet mood route works correctly.
 class TestPetStatusRoute(unittest.TestCase):
