@@ -29,16 +29,21 @@ def send_request_to_endpoint(method, endpoint, args=None):
         print(f"Could not connect: {error}")
         return
 
-#-------------------------- Parent menu methods
-def add_chore(user_id):
-    """allows a parent to assign a chore to their child"""
+def input_number(message, number_type):
+    """ helper method to retry until user inputs int or float """
     while True:
-        # check it's a number, and that it's a registered child to their account
+        # check it's a number
         try:
-            child_id = int(input("What is your child's id number?: "))
+            number = number_type(input(message))
         except ValueError:
             print("This should be a number")
             continue
+        return number
+
+def select_child(user_id):
+    """ this function calls the child/id route to validate it's a registered child, then checks the user_id = parent_id"""
+    while True:
+        child_id = input_number("What is your child's id number?: ", int)
         child = send_request_to_endpoint("get", f"child/{child_id}")
         if child is None:
             continue
@@ -46,18 +51,14 @@ def add_chore(user_id):
         if child["parent_id"] != user_id:
             print("That child isn't registered on your account")
             continue
-        break
+        return child_id
 
+#-------------------------- Parent menu methods
+def add_chore(user_id):
+    """allows a parent to assign a chore to their child"""
+    child_id = select_child(user_id)
     chore_name = input("What chore would you like to assign to them?: ")
-
-    while True:
-        # checks this is a number
-        try:
-            chore_value = float(input("How much money should your child earn for completing this chore?: "))
-        except ValueError:
-            print("This should be a number")
-            continue
-        break
+    chore_value = input_number("How much money should your child earn for completing this chore?: ", float)
 
     response = send_request_to_endpoint("post", 'chores', {
             "parent_id": user_id,
@@ -73,34 +74,17 @@ def add_chore(user_id):
 
 def delete_chore(user_id):
     """ this function checks the child belongs to this parent, and shows the active chores available to delete, then deletes """
-    while True:
-        # check it's a number, and that it's a registered child to their account
-        try:
-            child_id = int(input("What is your child's id number?: "))
-        except ValueError:
-            print("This should be a number")
-            continue
-        child = send_request_to_endpoint("get", f"child/{child_id}")
-        if child is None:
-            continue
-        # checks if the child's parent_id is the user's
-        if child["parent_id"] != user_id:
-            print("That child isn't registered on your account")
-            continue
-        break
+    child_id = select_child(user_id)
     # calls the see_active_chores method to print a table of child's incomplete chores
     chores = see_active_chores(child_id)
     # same as complete_chores, makes sure the parent inputs a valid chore id
     if not chores:
         return
+    
     # getting a list of chore ids to validate the user's option
     valid_chore_ids = [row["chore_id"] for row in chores]
     while True:
-        try:
-            chore_id = int(input("Enter the id of the chore you want to delete: "))
-        except ValueError:
-            print("This should be a number")
-            continue
+        chore_id = input_number("Enter the id of the chore you want to delete: ", int)
         if chore_id in valid_chore_ids:
             break
         print("Please choose a valid option")
@@ -115,9 +99,9 @@ def delete_chore(user_id):
 def review_chore(user_id):
     """ this method lets the parent approve or reject a child's completed chore """
     # need to include a check for numbers being inputted, and that the child id is valid and belongs to the parent (will write reusable function)  
-    child_id = int(input("What is your child's id number?: "))
+    child_id = select_child(user_id)
     # once pending completions route is done will print this as a table for the parent
-    completion_id = int(input("What is the completion ID of the chore you want to review?: "))
+    completion_id = input_number("What is the completion ID of the chore you want to review?: ", int)
     status = input("Would you like to approve or reject this chore?\n'approved' or 'rejected': ").lower().strip()
 
     response = send_request_to_endpoint("post", f'completions/{completion_id}/review',{"status": status})
@@ -152,11 +136,7 @@ def evolve_pet(user_id):
     if not future_stages:
         return
     # checking they've entered a number
-    try:
-        stage_id = int(input("Enter the id number of the stage you want to evolve to: "))
-    except ValueError as error:
-        print(f"You need to enter a number: {error}")
-        return
+    stage_id = input_number("Enter the id number of the stage you want to evolve to: ", int)
     result = send_request_to_endpoint("post", f"pet/{user_id}/evolve", {"next_stage_id": stage_id})
     if result is None:
         return
@@ -186,11 +166,7 @@ def complete_chore(user_id):
     # getting a list of chore ids to validate the user's option
     valid_chore_ids = [row["chore_id"] for row in chores]
     while True:
-        try:
-            chore_id = int(input("Enter the id of the chore you've completed: "))
-        except ValueError:
-            print("This should be a number")
-            continue
+        chore_id = input_number("Enter the id of the chore you've completed: ", int)
         if chore_id in valid_chore_ids:
             break
         print("Please choose a valid option")
@@ -216,15 +192,14 @@ def login_menu():
         if role not in (['parent', 'child']):
             print("Please type 'parent' or 'child'")
             continue
-        try:
-            user_id = int(input("What is your id?: "))
+        while True:
+            user_id = input_number("What is your id?: ", int)
             if role == 'child':
                 child = send_request_to_endpoint("get", f"child/{user_id}")
                 if child is None:
                     continue
             return user_id, role
-        except ValueError:
-            print("Login failed, please enter a valid number")            
+         
 
 def register_menu():
     while True:
@@ -260,15 +235,13 @@ def parent_menu(user_id):
 
         if action == "4":
             # awaiting route completion
-            child_id = int(input("What is your child's id number?: "))
+            child_id = input_number("What is your child's id number?: ", int)
 
         if action == "5":
             review_chore(user_id)
 
         if action == "6":
-            # will need usual checks that i need a reusable function for
-            child_id = int(input("What is your child's id number?: "))
-
+            child_id = input_number("What is your child's id number?: ", int)
             get_balance(child_id)
 
         if action == "7":
