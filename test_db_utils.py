@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import patch
 from db_utils import get_child_balance, get_chore_count, fetch_child_by_id, approve_completion_and_pay, reject_completion
 from db_utils import select_pet, select_all_evolutions
+from db_utils import insert_chore, select_chore, insert_completion
 # Test the get_child_by_id function itself.
 class TestGetSpecifiedChild(unittest.TestCase):
 
@@ -130,6 +131,51 @@ class TestSelectPet(unittest.TestCase):
         self.assertEqual(result["child_id"], 2)
         self.assertEqual(result["current_stage_id"], 3)
         self.assertEqual(result["location"], 'London')
+
+# Test inserting a new chore.
+class TestInsertChore(unittest.TestCase):
+
+    @patch("db_utils.modify_query")
+    def test_insert_chore(self, mock_modify):
+        mock_modify.return_value = 5
+        result = insert_chore("Wash dishes", 2.50, 3, 1)
+        self.assertEqual(result, 5)
+        mock_modify.assert_called_once()
+
+
+# Test selecting a chore by ID.
+class TestSelectChore(unittest.TestCase):
+
+    @patch("db_utils.fetch_one_query")
+    def test_select_chore(self, mock_fetch):
+        mock_fetch.return_value = {
+            "chore_id": 1,
+            "chore_name": "Wash dishes",
+            "chore_value": 2.50,
+            "parent_id": 3,
+            "assigned_child_id": 1,
+            "is_active": True,
+        }
+        result = select_chore(1)
+        self.assertEqual(result["chore_name"], "Wash dishes")
+
+    @patch("db_utils.fetch_one_query")
+    def test_chore_not_found(self, mock_fetch):
+        mock_fetch.return_value = None
+        result = select_chore(999)
+        self.assertIsNone(result)
+
+
+# Test inserting a chore completion.
+class TestInsertCompletion(unittest.TestCase):
+
+    @patch("db_utils.modify_query")
+    def test_insert_completion(self, mock_modify):
+        mock_modify.return_value = 10
+        result = insert_completion(1, 2)
+        self.assertEqual(result, 10)
+        mock_modify.assert_called_once()
+
 
 
 if __name__ == "__main__":
