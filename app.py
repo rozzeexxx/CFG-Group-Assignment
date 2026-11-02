@@ -1,7 +1,7 @@
 """ this is where our endpoints live """
 
 from flask import Flask, jsonify, request
-#import db_utils
+import db_utils
 from classes import PetStage
 import mysql.connector
 
