@@ -66,17 +66,46 @@ class Parent:
 
 """ Child class """
 class Child:
+
     def __init__(self, child_id, child_name, parent_id, location):
         self.child_id = child_id
         self.child_name = child_name
         self.parent_id = parent_id
         self.location = location
 
-# Used in Post method for child creation.
+    
+    # Retrieves a child by ID and creates a Child object. Avoiding code repetition.
+    @staticmethod
+    def get_child_by_id(child_id):
 
-# create() creates child -> calls db_utils.insert_child()
+        child_data = db_utils.fetch_child_by_id(child_id)
 
-# get_chores() -> calls db_utils.select_all_chores()
+        if not child_data:
+            return None
+
+        return Child(
+            child_data["child_id"],
+            child_data["child_name"],
+            child_data["parent_id"],
+            child_data["location"]
+        )
+
+    # get_chores()
+    # Returns all chores assigned to the child.
+    def get_chores(self):
+        return db_utils.fetch_chores_for_child(self.child_id)
+
+    
+    # get_chore_count()
+    # Returns the number of approved chores completed by the child.
+    def get_chore_count(self):
+        return db_utils.get_chore_count(self.child_id)
+    
+    # get_balance()
+    # Returns the current balance of the child.
+    def get_balance(self):
+        return db_utils.get_child_balance(self.child_id)
+
 
     def complete_chore(self, chore_id, status=None):
         """marks a chore as complete, pending the parent's approval"""
@@ -91,10 +120,6 @@ class Child:
         new_completion_id = db_utils.insert_completion(chore_id, self.child_id, status)
         return new_completion_id
 
-
-# get_chore_count() -> calls db_utils.count_approved_chores()
-
-# get_balance() -> calls db_utils.sum_transactions()
 
 """ Pet class """
 class Pet:
