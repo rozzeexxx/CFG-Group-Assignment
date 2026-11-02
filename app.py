@@ -1,13 +1,12 @@
 """ this is where our endpoints live """
 
 from flask import Flask, jsonify, request
-import db_utils
+#import db_utils
 from classes import PetStage
 import mysql.connector
 
 # Imports for the child routes and to be able to determine the pet's mood.
-from db_utils import fetch_child_by_id, fetch_chores_for_child
-from db_utils import get_child_balance, get_chore_count
+from db_utils import fetch_child_by_id
 from db_utils import get_pet_with_child_city
 from weather_utils import getting_coordinates, getting_weather, pet_mood
 from classes import Child, Parent, Pet
@@ -27,30 +26,22 @@ def home():
 # /parents/<id>/pending list completed chores awaiting review - Lina
 
 
-""" Children routes - Mikayla & Orsi """
+""" Child routes - Mikayla & Orsi """
 # /children create a child - Mikayla
 
 
-# /children/<id>/chores list child's chores - Orsi
 
 # Returns a child with a specified ID.
 # Route: '/child/<int:child_id>'
 @app.route('/child/<int:child_id>')
 def get_child_by_id(child_id):
 
-    child_data = fetch_child_by_id(child_id)
+    child = Child.get_child_by_id(child_id)
     
-    if not child_data:
+    if not child:
         return jsonify({"message": "Child is not found."}), 404
 
-    # Create a child object.
-    child = Child(
-        child_data["child_id"],
-        child_data["child_name"],
-        child_data["parent_id"],
-        child_data["location"]
-    )
-    
+        
     return jsonify({
         "child_id": child.child_id,
         "child_name": child.child_name,
@@ -66,46 +57,32 @@ def get_child_by_id(child_id):
 def get_all_chores_for_child(child_id):
 
     # First check if the child exists.
-    child_data = fetch_child_by_id(child_id)
+    child = Child.get_child_by_id(child_id)
 
-    if not child_data:
+    if not child:
         return jsonify({"message": "Child is not found."}), 404
 
-
-    # Create a child object.
-    child = Child(
-        child_data["child_id"],
-        child_data["child_name"],
-        child_data["parent_id"],
-        child_data["location"]
-    )
-
     # Return all the chores of the child.
-    result = fetch_chores_for_child(child.child_id)
+    result = child.get_chores() 
     return jsonify(result), 200
+
 
 # Returns balance and number of chores completed by the specified child.
 @app.route('/child/<int:child_id>/summary')
 def get_balance_and_chores_completed(child_id):
 
-    child_data = fetch_child_by_id(child_id)
+    child = Child.get_child_by_id(child_id)
 
-    if not child_data:
+    #if not child_data:
+    if not child:
         return jsonify({"message": "Child is not found."}), 404
 
-    child = Child(
-        child_data["child_id"],
-        child_data["child_name"],
-        child_data["parent_id"],
-        child_data["location"]
-    )
-
-    balance = get_child_balance(child.child_id)
-    chore_count = get_chore_count(child.child_id)
+    balance = child.get_balance() 
+    chore_count = child.get_chore_count() 
 
     return jsonify({
         "child_id": child.child_id,
-        "balance": str(balance), # It preserves the decimal representation.
+        "balance": float(balance),
         "completed_chores": chore_count
     }), 200
     
