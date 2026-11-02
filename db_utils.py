@@ -180,13 +180,13 @@ def fetch_child_by_id(child_id):
 def fetch_chores_for_child(child_id):
 
     query = """
-        SELECT chore_name
+        SELECT chore_name , chore_id
         FROM Chore 
         WHERE assigned_child_id = %s
     """
  
     result = fetch_all_query(query, (child_id,))
-    return [chore["chore_name"] for chore in result]
+    return result
 
 
 # Get the specified child's balance.
