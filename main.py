@@ -2,26 +2,126 @@
 import requests
 from tabulate import tabulate
 
-def start_menu():
-    """ logging in using id or creating a new parent
-        known limitation that anyone can log in if they know the id
-        if we have time we could add a log in feature with log in credentials"""
-    print("Welcome to Chore Buddy\n")
+def login_menu():
     while True:
         role = input("Are you a parent or a child? Type 'parent' or 'child': ").lower().strip()
-        if role == "parent":
-            user_id = input("What is your id? Type 'new' if you're new here: ").lower().strip()
-            if user_id == 'new':
-                parent_name = input("What is your name?: ")
-                pass
-            # this should call the app route which does not exist yet- get parent
-            else:
-                return int(user_id), role
-        elif role == "child":
+        if role not in ('parent', 'child'):
+            print("Please type 'parent' or 'child'")
+            continue
+        try:
             user_id = int(input("What is your id?: "))
             return user_id, role
-        else:
-            print("Invalid answer")
+        except ValueError:
+            print("Login failed, please enter a valid number")
+
+def register_menu():
+    while True:
+        parent_name = input("What is your name?: ")
+        if not parent_name.isalpha():
+            print("Please enter a valid name with no numbers or characters")
+            continue
+        # will call create parent endpoint then returns role and user_id
+
+def parent_menu(user_id):
+    while True:
+        action = input("""
+            What would you like to do?
+            1: Add a child 
+            2: Add a chore
+            3: Delete a chore that hasn't been completed
+            4: See pending chores for approval
+            5: Approve or reject a pending chore
+            6: See a child's balance
+            7: Log out
+            8: Quit\n:""")
+
+        if action == "1":
+            child_name = input("What is their name?: ")
+            location = input("What town do they live in?: ")
+            # will just need parent_id, child_name, location to add child to send to endpoint for DB
+
+        if action == "2":
+            add_chore(user_id)
+
+        
+        if action == "3":
+            chore_id = int(input("What chore do you want to delete?: "))
+
+            response = requests.delete(
+                f"http://127.0.0.1:5000/chores/{chore_id}"
+            )
+
+            print(response.json())
+            
+
+        if action == "4":
+            child_id = int(input("What is your child's id number?: "))
+
+        if action == "5":
+            child_id = int(input("What is your child's id number?: "))
+            completion_id = int(input("What is the completion ID of the chore you want to review?: "))
+            status = input("Would you like to approve or reject this chore?: ").lower().strip()
+
+            response = requests.post(
+                f"http://127.0.0.1:5000/completions/{completion_id}/review",
+                json={
+                    "status": status
+                }
+            )
+
+            print(response.json())
+
+        if action == "6":
+            child_id = int(input("What is your child's id number?: "))
+
+            response = requests.get(
+                f"http://127.0.0.1:5000/child/{child_id}/summary"
+            )
+
+            print(response.json())
+
+        if action == "7":
+            start_menu()
+            continue
+
+        if action == "8":
+            print("Goodbye!")
+            break
+
+def child_menu(user_id):
+    while True:
+        action = input("""
+        What would you like to do?
+        1: See your chores
+        2: Mark a chore as complete
+        3: See your balance
+        4: Create your pet if you haven't already
+        5: See what your pet could become
+        6: See what your pet is doing
+        7: Evolve your pet
+        8: Log out
+        9: Quit""")
+
+        if action == "1":
+            response = requests.get(
+                f"http://127.0.0.1:5000/child/{user_id}/chores"
+            )
+
+            print(response.json())
+
+        if action == "4":
+            pet_id = create_pet(user_id)
+
+        if action == "5":
+            get_futures(user_id)
+
+        if action == "7":
+            evolve_pet(user_id)
+
+        if action == "9":
+            print("Goodbye!")
+            break
+
 
 def send_request_to_endpoint(method, endpoint, args=None):
     """ this is a helper function to send a request to the endpoint that handles http and request exceptions 
@@ -105,101 +205,23 @@ def add_chore(user_id):
     
 
 while True:
-    user_id, role = start_menu()
+    """ main loop """
+    print("Welcome to Chore Buddy\n")
+    action = input("What would you like to do? Login, Register (new parent), or Quit?: ").lower().strip()
+    if action == "quit":
+        print("Goodbye!")
+        break
+    elif action == "login":
+        user_id, role = login_menu()
+    elif action == "register":
+        user_id, role = register_menu()
+
+    # menu options divided into parent and child so they can perform multiple actions in one session
     if role == "parent":
-        action = input("""
-        What would you like to do?
-        1: Add a child 
-        2: Add a chore
-        3: Delete a chore that hasn't been completed
-        4: See pending chores for approval
-        5: Approve or reject a pending chore
-        6: See a child's balance
-        7: Log out
-        8: Quit""")
-
-        if action == "1":
-            child_name = input("What is their name?: ")
-            location = input("What town do they live in?: ")
-            # will just need parent_id, child_name, location to add child to send to endpoint for DB
-
-        if action == "2":
-            add_chore(user_id)
-
-        
-        if action == "3":
-            chore_id = int(input("What chore do you want to delete?: "))
-
-            response = requests.delete(
-                f"http://127.0.0.1:5000/chores/{chore_id}"
-            )
-
-            print(response.json())
-            
-
-        if action == "4":
-            child_id = int(input("What is your child's id number?: "))
-
-        if action == "5":
-            child_id = int(input("What is your child's id number?: "))
-            completion_id = int(input("What is the completion ID of the chore you want to review?: "))
-            status = input("Would you like to approve or reject this chore?: ").lower().strip()
-
-            response = requests.post(
-                f"http://127.0.0.1:5000/completions/{completion_id}/review",
-                json={
-                    "status": status
-                }
-            )
-
-            print(response.json())
-
-        if action == "6":
-            child_id = int(input("What is your child's id number?: "))
-
-            response = requests.get(
-                f"http://127.0.0.1:5000/child/{child_id}/summary"
-            )
-
-            print(response.json())
-
-        if action == "7":
-            start_menu()
-            continue
-
-        if action == "8":
-            print("Goodbye!")
-            break
+        parent_menu(user_id)
 
     elif role == "child":
-        action = input("""
-        What would you like to do?
-        1: See your chores
-        2: Mark a chore as complete
-        3: See your balance
-        4: Create your pet if you haven't already
-        5: See what your pet could become
-        6: See what your pet is doing
-        7: Evolve your pet
-        8: Log out
-        9: Quit""")
+        child_menu(user_id)
 
-        if action == "1":
-            response = requests.get(
-                f"http://127.0.0.1:5000/child/{user_id}/chores"
-            )
+    
 
-            print(response.json())
-
-        if action == "4":
-            pet_id = create_pet(user_id)
-
-        if action == "5":
-            get_futures(user_id)
-
-        if action == "7":
-            evolve_pet(user_id)
-
-        if action == "9":
-            print("Goodbye!")
-            break
