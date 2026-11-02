@@ -499,5 +499,93 @@ class TestReviewChoreRoute(unittest.TestCase):
         mock_review.assert_called_once_with(1, "rejected")
 
 
+# Tests for the parent adding a new chore for their child.
+
+class TestAddChore(unittest.TestCase):
+
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    @patch("app.db_utils.insert_chore")
+    @patch("app.db_utils.fetch_child_by_id")
+    def test_add_chore_success(self, mock_child, mock_insert):
+        mock_child.return_value = {"child_id": 1, "child_name": "Emily", "parent_id": 3, "location": "London"}
+        mock_insert.return_value = 7
+
+        response = self.client.post(
+            "/chores", json={"parent_id": 3, "chore_name": "Wash dishes", "chore_value": 2.50, "assigned_child_id": 1}
+        )
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.get_json(), {"message": "Chore created successfully", "chore_id": 7})
+
+    @patch("app.db_utils.fetch_child_by_id")
+    def test_add_chore_wrong_parent(self, mock_child):
+        mock_child.return_value = {"child_id": 1, "child_name": "Emily", "parent_id": 3, "location": "London"}
+
+        response = self.client.post(
+            "/chores", json={"parent_id": 99, "chore_name": "Wash dishes", "chore_value": 2.50, "assigned_child_id": 1}
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json(), {"error": "This child does not belong to this parent"})
+
+    def test_add_chore_invalid_value(self):
+        response = self.client.post(
+            "/chores", json={"parent_id": 3, "chore_name": "Wash dishes", "chore_value": 0, "assigned_child_id": 1}
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json(), {"error": "Chore value must be greater than £0"})
+
+
+# Tests for a child marking a chore as complete.
+
+class TestCompleteChore(unittest.TestCase):
+
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+
+    @patch("app.db_utils.insert_completion")
+    @patch("app.db_utils.select_chore")
+    @patch("app.fetch_child_by_id")
+    def test_complete_chore_success(self, mock_child, mock_chore, mock_insert):
+        mock_child.return_value = {"child_id": 1, "child_name": "Emily", "parent_id": 3, "location": "London"}
+        mock_chore.return_value = {"chore_id": 1, "assigned_child_id": 1, "is_active": True}
+        mock_insert.return_value = 4
+
+        response = self.client.post("/chores/1/complete", json={"child_id": 1})
+
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(
+            response.get_json(), {"message": "Chore marked as complete, awaiting approval", "completion_id": 4}
+        )
+
+    @patch("app.fetch_child_by_id")
+    def test_complete_chore_child_not_found(self, mock_child):
+        mock_child.return_value = None
+
+        response = self.client.post("/chores/1/complete", json={"child_id": 999})
+
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.get_json(), {"message": "Child is not found."})
+
+    @patch("app.db_utils.select_chore")
+    @patch("app.fetch_child_by_id")
+    def test_complete_chore_not_assigned(self, mock_child, mock_chore):
+        mock_child.return_value = {"child_id": 1, "child_name": "Emily", "parent_id": 3, "location": "London"}
+        mock_chore.return_value = {"chore_id": 1, "assigned_child_id": 2, "is_active": True}
+
+        response = self.client.post("/chores/1/complete", json={"child_id": 1})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.get_json(), {"error": "This chore is not assigned to this child"})
+
+
+
+
+
 if __name__ == "__main__":
     unittest.main()
