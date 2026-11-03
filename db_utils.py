@@ -218,17 +218,18 @@ def get_chore_count(child_id):
     return result["chore_count"]
 
 
-# Get the location of the pet. I have to join the tables to be able to do that.
-def get_pet_with_child_city(pet_id):
+# Get the pet's data.
+def fetch_pet_by_child_id(child_id):
+
 
     query = """
-        SELECT Pet.pet_id, Pet.child_id, Child.location 
-        FROM Pet 
-        JOIN Child ON Pet.child_id = Child.child_id
-        WHERE Pet.pet_id = %s
+         SELECT *
+         FROM Pet 
+         WHERE child_id = %s
 
     """
-    result = fetch(query, (pet_id,), True)
+
+    result = fetch_one_query(query, (child_id,))
     return result
 
 # --------------------------------------------------------------------------------------------------------------
