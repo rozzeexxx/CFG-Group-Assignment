@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 from app import app, stages
 from classes import Child, Pet
+from weather_utils import getting_coordinates, getting_weather
 import mysql.connector
 
 #------------------------------------------   Tests related to the child routes and pet's mood.   ------------------------------------------------------
@@ -206,7 +207,7 @@ class TestBalance(unittest.TestCase):
         self.assertEqual(response.get_json(), {"message": "Child is not found."})
 
 
-# Test if the pet mood route works correctly.
+# Test if the pet status route works correctly.
 class TestPetStatusRoute(unittest.TestCase):
 
     def setUp(self):
@@ -214,35 +215,117 @@ class TestPetStatusRoute(unittest.TestCase):
         self.client = app.test_client() 
 
     @patch("app.Pet.is_asleep", return_value=False) # It temporarily replaces the real is_asleep() method during the test, so it won't fail, if it is runs after 10pm or before 6am.
-    @patch("app.get_pet_with_child_city")
+    @patch("app.Pet.get_pet_by_child_id")
+    @patch("app.Child.get_child_by_id")
     @patch("app.getting_coordinates")
     @patch("app.getting_weather")
-    def test_get_pet_status(self, mock_weather, mock_coordinates, mock_pet, mock_is_asleep):
+    def test_get_pet_status(self, mock_weather, mock_coordinates, mock_child, mock_pet, mock_is_asleep):
+        # Mock the coordinates.
         mock_coordinates.return_value = (50, 25) # These are not the real coordinates for London.
+        
+        # Mock the weather.
         mock_weather.return_value = {"condition": "Clouds"}
+
+        # Mock the child's data.
+        mock_child.return_value = Child(
+            child_id=2,
+            child_name="James",
+            parent_id=1,
+            location="Reading"
+
+        )
+
+        # Mock the pet's data.
+        mock_pet.return_value = Pet(
+            pet_id=1,
+            pet_name= "Fluff",
+            child_id=2,
+            current_stage_id=1
+        )
         
-        mock_pet.return_value = {
-            "pet_id": 1,
-            "pet_name": "Fluff",
-            "child_id": 2,
-            "current_stage_id":1,
-            "location": "London" 
-        }
-        
-        response = self.client.get("/pet/1/status")
+        response = self.client.get("/child/2/pet/status")
 
         self.assertEqual(response.status_code, 200)
 
         self.assertEqual(response.get_json(), {
-            "location": "London",
-            "mood": "Sleepy.",
+            "child_id": 2,
             "pet_id": 1,
+            "location": "Reading",
+            "mood": "Sleepy.",
             "sleep_message": "The pet is awake."
         })
 
         # Checks whether the mocked is_asleep() method was called exactly once during the test.
         mock_is_asleep.assert_called_once()
 
+    # If child is not found.
+    @patch("app.Child.get_child_by_id", return_value=None)
+    def test_child_not_found(self, mock_child):
+
+        response = self.client.get("/child/99/pet/status")
+
+        self.assertEqual(response.status_code, 404)
+
+        self.assertEqual(response.get_json(), {
+            "message": "Child is not found."
+        })
+
+    # If pet is not found.
+    @patch("app.Pet.get_pet_by_child_id", return_value=None)
+    @patch("app.Child.get_child_by_id")
+    def test_pet_not_found(self, mock_child, mock_pet):
+
+        mock_child.return_value = Child(
+            child_id=2,
+            child_name="James",
+            parent_id=1,
+            location="Reading"
+        )
+
+        response = self.client.get("/child/2/pet/status")
+
+        self.assertEqual(response.status_code, 404)
+
+        self.assertEqual(response.get_json(), {
+            "message": "Pet is not found."
+        })
+
+
+# Test whether the coordinates can be retrieved successfully.
+class TestWeatherAPI(unittest.TestCase):
+    
+    def test_getting_coordinates(self):
+
+        coordinates = getting_coordinates("London")
+
+        self.assertIsInstance(coordinates, tuple)
+
+        latitude, longitude = coordinates
+
+        self.assertIsNotNone(latitude)
+        self.assertIsNotNone(longitude)
+
+        self.assertIsInstance(latitude, (int, float))
+        self.assertIsInstance(longitude, (int, float))
+
+
+    # Test if weather information can be retrieved successfully.
+    def test_getting_weather(self):
+
+        coordinates = getting_coordinates("London")
+
+        self.assertIsInstance(coordinates, tuple)
+
+        latitude, longitude = coordinates
+
+        weather = getting_weather(latitude, longitude)
+
+        self.assertIn("condition", weather)
+
+        self.assertIsInstance(weather["condition"], str)
+
+        # Ensures that the condition is not an empty string.
+        self.assertTrue(weather["condition"])
 
 # Tests for deleting a chore that has not been completed
 
