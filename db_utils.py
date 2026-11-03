@@ -180,9 +180,10 @@ def fetch_child_by_id(child_id):
 def fetch_chores_for_child(child_id):
 
     query = """
-        SELECT chore_name , chore_id
+        SELECT chore_name , chore_id, chore_value
         FROM Chore 
         WHERE assigned_child_id = %s
+        and is_active = TRUE
     """
  
     result = fetch_all_query(query, (child_id,))
