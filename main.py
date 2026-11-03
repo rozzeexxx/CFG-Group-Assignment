@@ -182,7 +182,7 @@ def get_balance(user_id):
     summary = send_request_to_endpoint("get", f'child/{user_id}/summary')
     if summary is None:
         return
-    print(f"The balance is {summary["balance"]:.2f}, and {summary["completed_chores"]} chores have been completed.")
+    print(f"The balance is {summary['balance']:.2f}, and {summary['completed_chores']} chores have been completed.")
 
 #------------------------------------- Menus
 
