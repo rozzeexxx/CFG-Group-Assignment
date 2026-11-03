@@ -281,7 +281,7 @@ def child_menu(user_id):
 
         if action == "6":
             """ gets the pet's status from the status endpoint """
-            status = send_request_to_endpoint("get", f'pet/{user_id}/status')
+            status = send_request_to_endpoint("get", f'child/{user_id}/pet/status')
             if status is None:
                 continue
             print(status["sleep_message"])
