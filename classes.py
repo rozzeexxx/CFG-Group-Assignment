@@ -145,6 +145,23 @@ class Pet:
         # returns pet as an object
         return Pet(new_pet_id, pet_name, child_id, current_stage_id)
 
+
+    # Retrieve a pet using the child's ID.
+    @staticmethod
+    def get_pet_by_child_id(child_id):
+        
+        pet_data = db_utils.fetch_pet_by_child_id(child_id)
+
+        if not pet_data:
+            return None
+
+        return Pet(
+            pet_data["pet_id"],
+            pet_data["pet_name"],
+            pet_data["child_id"],
+            pet_data["current_stage_id"]
+        )
+
     @staticmethod
     def load(child_id):
         """ grabs the child's pet from DB and converts from dict to an object """
