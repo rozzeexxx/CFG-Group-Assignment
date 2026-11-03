@@ -43,7 +43,9 @@ def input_number(message, number_type):
 def select_child(user_id):
     """ this function calls the child/id route to validate it's a registered child, then checks the user_id = parent_id"""
     while True:
-        child_id = input_number("What is your child's id number?: ", int)
+        child_id = input_number("What is your child's id number? To leave, type '0': ", int)
+        if child_id == 0:
+            return 0
         child = send_request_to_endpoint("get", f"child/{child_id}")
         if child is None:
             continue
@@ -54,10 +56,23 @@ def select_child(user_id):
         return child_id
 
 #-------------------------- Parent menu methods
+def add_child(user_id):
+    """ allows a parent to add a child linked to their account """
+    child_name = input("What is their name?: ").strip()
+    location = input("What city do they live in?: ").strip()
+
+    response = send_request_to_endpoint("post", "child", {"child_name": child_name, "parent_id": user_id, "location": location})
+    if response is None:
+        return
+    print(f'{response["message"]}\nAccount created for {response["child_name"].title()}, their ID is {response["child_id"]}. Make sure to remember this.')
+
 def add_chore(user_id):
     """allows a parent to assign a chore to their child"""
     child_id = select_child(user_id)
-    chore_name = input("What chore would you like to assign to them?: ")
+    if child_id == 0:
+        print("No child was selected.")
+        return
+    chore_name = input("What chore would you like to assign to them?: ").strip()
     chore_value = input_number("How much money should your child earn for completing this chore?: ", float)
 
     response = send_request_to_endpoint("post", 'chores', {
@@ -75,6 +90,9 @@ def add_chore(user_id):
 def delete_chore(user_id):
     """ this function checks the child belongs to this parent, and shows the active chores available to delete, then deletes """
     child_id = select_child(user_id)
+    if child_id == 0:
+        print("No child was selected.")
+        return
     # calls the see_active_chores method to print a table of child's incomplete chores
     chores = see_active_chores(child_id)
     # same as complete_chores, makes sure the parent inputs a valid chore id
@@ -98,8 +116,10 @@ def delete_chore(user_id):
 
 def review_chore(user_id):
     """ this method lets the parent approve or reject a child's completed chore """
-    # need to include a check for numbers being inputted, and that the child id is valid and belongs to the parent (will write reusable function)  
     child_id = select_child(user_id)
+    if child_id == 0:
+        print("No child was selected.")
+        return
     # once pending completions route is done will print this as a table for the parent
     completion_id = input_number("What is the completion ID of the chore you want to review?: ", int)
     status = input("Would you like to approve or reject this chore?\n'approved' or 'rejected': ").lower().strip()
@@ -118,7 +138,6 @@ def create_pet(user_id):
     if result is None:
         return
     print(result["message"])
-    return result["pet_id"]
 
 def get_futures(user_id):
     """calls the future endpoint and shows future evolutions as a table"""
@@ -188,26 +207,21 @@ def get_balance(user_id):
 
 def login_menu():
     while True:
-        role = input("Are you a parent or a child? Type 'parent', or 'child' ").lower().strip()
+        role = input("Are you a parent or a child? Type 'parent', 'child', or 'back' to leave: ").lower().strip()
+        if role == 'back':
+            break
         if role not in (['parent', 'child']):
-            print("Please type 'parent' or 'child'")
+            print("Please type 'parent', 'child' or 'back'")
             continue
         while True:
-            user_id = input_number("What is your id?: ", int)
+            user_id = input_number("What is your id? Type 0 to go back: ", int)
+            if user_id == 0:
+                break
             if role == 'child':
                 child = send_request_to_endpoint("get", f"child/{user_id}")
                 if child is None:
                     continue
             return user_id, role
-         
-
-def register_menu():
-    while True:
-        parent_name = input("What is your name?: ")
-        if not parent_name.isalpha():
-            print("Please enter a valid name with no numbers or characters")
-            continue
-        # will call create parent endpoint then returns role and user_id
 
 def parent_menu(user_id):
     while True:
@@ -223,9 +237,7 @@ def parent_menu(user_id):
             8: Quit\n:""")
 
         if action == "1":
-            child_name = input("What is their name?: ")
-            location = input("What town do they live in?: ")
-            # will just need parent_id, child_name, location to add child to send to endpoint for DB
+            add_child(user_id)
 
         if action == "2":
             add_chore(user_id)
@@ -234,14 +246,17 @@ def parent_menu(user_id):
             delete_chore(user_id)
 
         if action == "4":
-            # awaiting route completion
-            child_id = input_number("What is your child's id number?: ", int)
+            #awaiting route completion
+            print("Sorry this feature is not yet available")
 
         if action == "5":
             review_chore(user_id)
 
         if action == "6":
-            child_id = input_number("What is your child's id number?: ", int)
+            # shows the child's balance as long as it's linked to their account
+            child_id = select_child(user_id)
+            if child_id == 0:
+                continue
             get_balance(child_id)
 
         if action == "7":
@@ -249,6 +264,9 @@ def parent_menu(user_id):
 
         if action == "8":
             return "quit"
+
+        else:
+            print("Please enter the number of your choice.")
 
 def child_menu(user_id):
     while True:
@@ -274,7 +292,7 @@ def child_menu(user_id):
             get_balance(user_id)
 
         if action == "4":
-            pet_id = create_pet(user_id)
+            create_pet(user_id)
 
         if action == "5":
             get_futures(user_id)
@@ -296,22 +314,25 @@ def child_menu(user_id):
         if action == "9":
             return "quit"
 
+        else:
+            print("Please enter the number of your choice.")
+
 
 #-------------------------------------- Main loop
 
 while True:
-    """ main loop """
     print("Welcome to Chore Buddy\n")
-    action = input("What would you like to do? Login, Register (new parent), or Quit?: ").lower().strip()
+    action = input("What would you like to do? Login, or Quit?: ").lower().strip()
     if action == "quit":
         print("Goodbye!")
         break
     elif action == "login":
-        user_id, role = login_menu()
-    elif action == "register":
-        user_id, role = register_menu()
+        result = login_menu()
+        if result is None:
+            continue
+        user_id, role = result
     else:
-        print("Please type login, register, or quit")
+        print("Please type login, or quit")
         continue
 
     # menu options divided into parent and child so they can perform multiple actions in one session
