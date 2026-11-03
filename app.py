@@ -256,39 +256,44 @@ def evolve_pet(child_id):
 
 
 # What is the pet doing now (weather API) and pet.is_asleep() function.
-# Route : '/pet/<int:pet_id>/status'
-@app.route('/pet/<int:pet_id>/status')
-def get_pet_status(pet_id):
+# Route : '/child/<int:child_id>/pet/status'
+@app.route('/child/<int:child_id>/pet/status')
+def get_pet_status(child_id):
 
-    # First we need to find the pet and the child's location.
-    pet_data = get_pet_with_child_city(pet_id)
+    # First, retrieve the child using child_id.
+    child = Child.get_child_by_id(child_id)
 
-    if not pet_data: 
+    if not child: 
+        return jsonify({"message": "Child is not found."}), 404
+
+    # Retrieve the pet associated with the child.
+    pet = Pet.get_pet_by_child_id(child_id)
+
+    if not pet:
         return jsonify({"message": "Pet is not found."}), 404
 
-    city_name = pet_data["location"]
+    # Get the child's location.
+    city_name = child.location
     
-    # Getting the location's coordinates.
-    latitude, longitude = getting_coordinates(city_name)
+    # Get the location's coordinates.
+    coordinates = getting_coordinates(city_name)
 
-    if latitude is None or longitude is None:
+    if isinstance(coordinates, dict) and "error" in coordinates:
         return jsonify({"message": "Location is not found."}), 404
 
-    # Getting the weather.
+    latitude, longitude = coordinates
+
+    # Retrieve the weather.
     weather = getting_weather(latitude, longitude)
+
+    # This checks whether the dictionary contains a key called "error". (Checks whether the weather API returned an error.)
+    if "error" in weather:
+        return jsonify(weather), 502
+
     condition = weather["condition"]
 
     # Determine the pet's mood.
     mood = pet_mood(condition)
-
-    # Creating a pet object using the required attributes.
-
-    pet = Pet(
-        pet_id=pet_data["pet_id"],
-        pet_name=pet_data["pet_name"],
-        child_id=pet_data["child_id"],
-        current_stage_id=pet_data["current_stage_id"]
-    )
 
     # Determine whether the pet is asleep.
     is_asleep = pet.is_asleep()
@@ -298,7 +303,8 @@ def get_pet_status(pet_id):
     else:
         sleep_message = "The pet is awake."
 
-    return jsonify({"pet_id": pet_id,
+    return jsonify({"child_id": child_id,
+                    "pet_id": pet.id,
                     "location": city_name,
                     "mood": mood,
                     "sleep_message": sleep_message}), 200
