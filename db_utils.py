@@ -285,9 +285,9 @@ def approve_completion_and_pay(completion_id):
 
                 # Inserting the payment into the Transactions table so the child's balance can update
                 cursor.execute("""
-                    INSERT INTO Transactions (child_id, amount)
-                    VALUES (%s, %s)
-                """, (completion['child_id'], completion['chore_value']))
+                    INSERT INTO Transactions (child_id, amount, completion_id)
+                    VALUES (%s, %s, %s)
+                """, (completion['child_id'], completion['chore_value'], completion_id))
 
                 db.commit()
                 return {"message": "This chore has been approved and your payment has been recorded successfully"}
