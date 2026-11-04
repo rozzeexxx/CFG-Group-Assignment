@@ -2,13 +2,12 @@
 
 from flask import Flask, jsonify, request
 import db_utils
-from classes import PetStage
 import mysql.connector
 
 # Imports for the child routes and to be able to determine the pet's mood.
 from db_utils import fetch_child_by_id
 from weather_utils import getting_coordinates, getting_weather, pet_mood
-from classes import Child, Parent, Pet
+from classes import Child, Parent, Pet, PetStage
 
 app = Flask(__name__)
 
@@ -21,11 +20,7 @@ stages, starting_stage = PetStage.build_tree()
 
 @app.route('/')
 def home():
-    return jsonify("Welcome to Chore Buddy!")
-
-
-# /parents/<id>/pending list completed chores awaiting review - Roselle
-
+    return jsonify("Welcome to Chore Buddy!")    
 
 #--------------------------------------- Child routes - Mikayla & Orsi """
 # Returns a child with a specified ID.
@@ -300,7 +295,18 @@ def get_pet_status(child_id):
                     "mood": mood,
                     "sleep_message": sleep_message}), 200
 
+#-------------------------------------------- Parent route
+# /parents/<id>/pending list completed chores awaiting review - Roselle
+@app.route('/parents/<int:child_id>/pending', methods = ["GET"])
+def view_completed_chores_pending(child_id):
+    """ This route allows a parent to view a child's list of completed chores that they need to review """
+    # Wrapped in try/except since exception handling for child not existing or not belonging to this parent exists in the class file
+    try:
+        chores = Parent.view_pending_chores_for_approval(child_id)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 404
 
+    return jsonify(chores), 200
     
 # To be able to run it:  
 if __name__ == "__main__":
