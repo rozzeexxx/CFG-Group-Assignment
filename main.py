@@ -73,7 +73,7 @@ def add_chore(user_id):
         print("No child was selected.")
         return
     chore_name = input("What chore would you like to assign to them?: ").strip()
-    chore_value = input_number("How much money should your child earn for completing this chore?: ", float)
+    chore_value = input_number("How much money should your child earn for completing this chore?: £", float)
 
     response = send_request_to_endpoint("post", 'chores', {
             "parent_id": user_id,
@@ -173,7 +173,7 @@ def see_active_chores(user_id):
         return
 
     # shows the chores as a table
-    table = [[row["chore_id"], row["chore_name"], row["chore_value"]] for row in chores]
+    table = [[row["chore_id"], row["chore_name"], f"£{float(row["chore_value"]):.2f}"] for row in chores]
     print(tabulate(table, headers=["ID", "Chore", "Value"]))
     return chores
 
@@ -239,30 +239,30 @@ def parent_menu(user_id):
         if action == "1":
             add_child(user_id)
 
-        if action == "2":
+        elif action == "2":
             add_chore(user_id)
         
-        if action == "3":
+        elif action == "3":
             delete_chore(user_id)
 
-        if action == "4":
+        elif action == "4":
             #awaiting route completion
             print("Sorry this feature is not yet available")
 
-        if action == "5":
+        elif action == "5":
             review_chore(user_id)
 
-        if action == "6":
+        elif action == "6":
             # shows the child's balance as long as it's linked to their account
             child_id = select_child(user_id)
             if child_id == 0:
                 continue
             get_balance(child_id)
 
-        if action == "7":
+        elif action == "7":
             return
 
-        if action == "8":
+        elif action == "8":
             return "quit"
 
         else:
@@ -280,24 +280,24 @@ def child_menu(user_id):
         6: See what your pet is doing
         7: Evolve your pet
         8: Switch user
-        9: Quit""")
+        9: Quit\n:""")
 
         if action == "1":
             see_active_chores(user_id)
 
-        if action == "2":
+        elif action == "2":
             complete_chore(user_id)
 
-        if action == "3":
+        elif action == "3":
             get_balance(user_id)
 
-        if action == "4":
+        elif action == "4":
             create_pet(user_id)
 
-        if action == "5":
+        elif action == "5":
             get_futures(user_id)
 
-        if action == "6":
+        elif action == "6":
             """ gets the pet's status from the status endpoint """
             status = send_request_to_endpoint("get", f'child/{user_id}/pet/status')
             if status is None:
@@ -305,13 +305,13 @@ def child_menu(user_id):
             print(status["sleep_message"])
             print(f"It's feeling {status["mood"].lower()}")
 
-        if action == "7":
+        elif action == "7":
             evolve_pet(user_id)
 
-        if action == "8":
+        elif action == "8":
             return 
 
-        if action == "9":
+        elif action == "9":
             return "quit"
 
         else:
