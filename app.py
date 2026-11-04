@@ -118,7 +118,7 @@ def delete_chore(chore_id):
 
         # Check if the chore has any completion history
         completion = db_utils.fetch_one_query(
-            "SELECT completion_id FROM ChoreCompletion WHERE chore_id = %s",
+            "SELECT completion_id FROM ChoreCompletion WHERE chore_id = %s LIMIT 1",
             (chore_id,)
         )
 
