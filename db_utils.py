@@ -1,10 +1,10 @@
-# This file handles the connection between my Python code and my database.
+# This file handles the connection between the Python code and the database.
 
 import mysql.connector
 from config import db_config
 
 # Get connection to be able to connect my flask to the database.
-# I added connection error handling here so it's caught when used by the helper queries which handle errors after DB is connected
+# Added connection error handling here so it's caught when used by the helper queries which handle errors after DB is connected
 def get_connection():
     try:
         return mysql.connector.connect(**db_config)
@@ -22,12 +22,9 @@ if __name__ == "__main__":
         print(f"Connection failed: {error}")
         
 
+# -----------------------------------Helper queries
 
-
-# """Database queries
-# These functions will be called by their respective classes in the classes.py"""
-
-# # connection is imported from config
+# connection is imported from config
 
 # Helper functions that executes the queries, handling the db connection & cursor, try/except
 def fetch(query, parameter, fetch_one):
@@ -64,16 +61,7 @@ def modify_query(query, parameter = None):
                 print(f"Query failed {error}")
                 raise
 
-# """ These are for adding new parents and children into the DB, and selecting them for queries"""
-# # insert_parent()
-
-# # insert_child()
-
-# # select_parent() - selects the parent row
-
-# # select_child() -> selects the child row belonging to the parent
-
-# """ Chore related db queries """
+#------------------------------------ Chore related db queries 
 def insert_chore(chore_name, chore_value, parent_id, assigned_child_id):
     """creates a new chore and returns the chore_id"""
     query = """
@@ -92,12 +80,6 @@ def select_chore(chore_id):
     parameters = [chore_id]
     return fetch_one_query(query, parameters)
 
-
-# # select_all_chores() -> selects all active chores for this child
-
-# # update_inactive_chore() -> updates the chore to inactive
-
-# """ Chore completion related db queries """
 def insert_completion(chore_id, child_id, status=None):
     """used when the child is marking a chore as complete (INSERT NOT UPDATE - pending approval by parent)"""
     if status is None:
@@ -109,20 +91,7 @@ def insert_completion(chore_id, child_id, status=None):
     parameters = [chore_id, child_id, status]
     return modify_query(query, parameters)
 
-
-# # select_completion() -> select one completed chore
-
-# # select_pending_completions() -> selects all pending completed chores for the parent
-
-# # approve_pay() -> marks completed chore as approved and inserts the payment -- make sure this is done in one db connection since it's two parts
-
-# # reject_completion() -> parent rejects chore completion, completion updated to rejected
-
-# # count_approved_chores() -> gives the count of all the child's approved chores
-
-# # sum_transactions() -> sum child's transactions to give balance
-
-# """ Pet db queries """
+#----------------------------------- Pet db queries
 def insert_pet(pet_name, child_id, current_stage_id):
     """ creates pet for child and returns the pet_id"""
     query = """
@@ -163,8 +132,9 @@ def select_all_evolutions():
 
 # Database queries for child table and location of the pet.
 
-# Checking if we have the required child.
+
 def fetch_child_by_id(child_id):
+    """ Checking if we have the required child. """
 
     query = """
             SELECT * 
@@ -175,9 +145,8 @@ def fetch_child_by_id(child_id):
     result = fetch(query, (child_id,), True)
     return result
 
-
-# Listing a child's chores.
 def fetch_chores_for_child(child_id):
+    """ Listing a child's chores. """
 
     query = """
         SELECT chore_name , chore_id, chore_value
@@ -189,9 +158,8 @@ def fetch_chores_for_child(child_id):
     result = fetch_all_query(query, (child_id,))
     return result
 
-
-# Get the specified child's balance.
 def get_child_balance(child_id):
+    """ Get the specified child's balance. """
 
     # Usage of COALESCE(SUM(amount), 0) : means that if the child has no transactions, the result will be 0 instead of NULL.
    
@@ -204,9 +172,8 @@ def get_child_balance(child_id):
     result = fetch(query, (child_id,), True)
     return result["balance"]
 
-# Get the completed chores for the specified child.
-
 def get_chore_count(child_id):
+    """ Get the completed chores for the specified child. """
 
     query = """
         SELECT COUNT(*) AS chore_count
@@ -218,9 +185,8 @@ def get_chore_count(child_id):
     result = fetch(query, (child_id,), True)
     return result["chore_count"]
 
-
-# Get the pet's data.
 def fetch_pet_by_child_id(child_id):
+    """ Get the pet's data. """
 
 
     query = """
