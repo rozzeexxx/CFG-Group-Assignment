@@ -7,7 +7,6 @@ import mysql.connector
 
 # Imports for the child routes and to be able to determine the pet's mood.
 from db_utils import fetch_child_by_id
-from db_utils import get_pet_with_child_city
 from weather_utils import getting_coordinates, getting_weather, pet_mood
 from classes import Child, Parent, Pet
 
@@ -16,21 +15,19 @@ app = Flask(__name__)
 # Flask sorts JSON keys alphabetically by default in some configurations. I would like to have them back in the order in which they are written.
 app.json.sort_keys = False
 
+# Tree is built when the file runs
+stages, starting_stage = PetStage.build_tree()
+
+
 @app.route('/')
 def home():
     return jsonify("Welcome to Chore Buddy!")
 
-""" Parent routes - Lina """
-# /parents create a parent - Lina
 
-# /parents/<id>/pending list completed chores awaiting review - Lina
+# /parents/<id>/pending list completed chores awaiting review - Roselle
 
 
-""" Child routes - Mikayla & Orsi """
-# /children create a child - Mikayla
-
-
-
+#--------------------------------------- Child routes - Mikayla & Orsi """
 # Returns a child with a specified ID.
 # Route: '/child/<int:child_id>'
 @app.route('/child/<int:child_id>')
@@ -89,8 +86,7 @@ def get_balance_and_chores_completed(child_id):
 
 
 
-""" Chores routes - Samira & Medha """
-
+#------------------------------------ Chores routes - Samira & Medha 
 
 # This route allows a parent to create a new chore for one of their children.
 @app.route('/chores', methods=['POST'])
@@ -111,11 +107,7 @@ def add_chore():
 
     return jsonify({"message": "Chore created successfully", "chore_id": new_chore_id}), 201
 
-
-# /chores/<id> parent deletes a chore that hasn't been completed - Samira
-
 # This route allows a parent to delete a chore if it has no completion history.
-
 @app.route('/chores/<int:chore_id>', methods=['DELETE'])
 def delete_chore(chore_id):
     try:
@@ -177,7 +169,7 @@ def complete_chore(chore_id):
     return jsonify({"message": "Chore marked as complete, awaiting approval", "completion_id": new_completion_id}), 201
 
 
-""" Completion route - Daisy """
+#--------------------------------------- Completion route - Daisy 
 
 # /completions/<id>/review - parent approves and pays, or rejects a completion - Daisy
 @app.route('/completions/<int:completion_id>/review', methods=['POST'])
@@ -195,8 +187,7 @@ def review_chore_route(completion_id):
 
     return jsonify({"message": f"Chore {completion_id} is {status}"}), 200 
 
-""" Pet routes - Roselle & Orsi """
-stages, starting_stage = PetStage.build_tree()
+#------------------------------------- Pet routes - Roselle & Orsi
 
 @app.route('/pet/<int:child_id>/create', methods = ["POST"])
 def pet_creation(child_id):
