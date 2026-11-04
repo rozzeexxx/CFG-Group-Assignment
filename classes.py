@@ -48,11 +48,11 @@ class Parent:
             raise ValueError("Invalid status. A chore must be either 'approved' or 'rejected'. ")
 
     @staticmethod
-    def view_pending_chores_for_approval(self, child_id):
+    def view_pending_chores_for_approval(child_id, parent_id):
         """This gets all the completed chores by the child awaiting approval from the parent
            It filters them by the pending status in the ChoreCompletion table"""
         child_data = db_utils.fetch_child_by_id(child_id)
-        if not child_data or child_data["parent_id"] != self.parent_id:
+        if not child_data or child_data["parent_id"] != parent_id:
             raise ValueError("Child not found for this parent")
         return db_utils.get_pending_chores(child_id)
 

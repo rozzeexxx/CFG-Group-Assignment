@@ -297,12 +297,12 @@ def get_pet_status(child_id):
 
 #-------------------------------------------- Parent route
 # /parents/<id>/pending list completed chores awaiting review - Roselle
-@app.route('/parents/<int:child_id>/pending', methods = ["GET"])
-def view_completed_chores_pending(child_id):
+@app.route('/parents/<int:parent_id>/children/<int:child_id>/pending', methods = ["GET"])
+def view_completed_chores_pending(child_id, parent_id):
     """ This route allows a parent to view a child's list of completed chores that they need to review """
     # Wrapped in try/except since exception handling for child not existing or not belonging to this parent exists in the class file
     try:
-        chores = Parent.view_pending_chores_for_approval(child_id)
+        chores = Parent.view_pending_chores_for_approval(child_id, parent_id)
     except ValueError as error:
         return jsonify({"error": str(error)}), 404
 

@@ -114,15 +114,39 @@ def delete_chore(user_id):
         return
     print(response["message"])
 
-def review_chore(user_id):
-    """ this method lets the parent approve or reject a child's completed chore """
+def pending_completed_chores(user_id):
+    """ this method lets a parent view all the child's completed chores awaiting review by them """
     child_id = select_child(user_id)
     if child_id == 0:
         print("No child was selected.")
         return
-    # once pending completions route is done will print this as a table for the parent
-    completion_id = input_number("What is the completion ID of the chore you want to review?: ", int)
-    status = input("Would you like to approve or reject this chore?\n'approved' or 'rejected': ").lower().strip()
+    chores = send_request_to_endpoint("get", f'parents/{user_id}/children/{child_id}/pending')
+    if not chores:
+        print("No chores awaiting review")
+        return
+    table = [[row["completion_id"], row["chore_name"], f"£{float(row["chore_value"]):.2f}", row["completed_at"]] for row in chores]
+    print(tabulate(table, headers=["ID", "Chore", "Value", "Date and time completed"]))
+    return chores
+
+def review_chore(user_id):
+    """ this method lets the parent approve or reject a child's completed chore
+        validation checks for correct options being inputted against completion IDs and review status"""
+    chores = pending_completed_chores(user_id)
+    if not chores:
+        return None
+    valid_completion_ids = [row["completion_id"] for row in chores]
+    while True:
+        completion_id = input_number("What is the ID of the chore you want to review?: ", int)
+        if completion_id in valid_completion_ids:
+            break
+        print("Please choose a valid option")
+    while True:
+        status = input("Would you like to approve or reject this chore?\nType 'approved','rejected', or '0' to go back: ").lower().strip()
+        if status == 0:
+            return None
+        if status in ['approved', 'rejected']:
+            break
+        print("Please input a valid option") 
 
     response = send_request_to_endpoint("post", f'completions/{completion_id}/review',{"status": status})
     if response is None:
@@ -246,8 +270,7 @@ def parent_menu(user_id):
             delete_chore(user_id)
 
         elif action == "4":
-            #awaiting route completion
-            print("Sorry this feature is not yet available")
+            pending_completed_chores(user_id)
 
         elif action == "5":
             review_chore(user_id)
