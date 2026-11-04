@@ -8,40 +8,51 @@ By transforming routine chores into an engaging game-like scenario, our project 
 
 ## Database Setup
 
-### 1. Install dependencies
+### 1. Installation
 
-Install python-dotenv to load environment variables from your .env file:
+Please install the required Python packages using the **requirements.txt** file.
 
-pip install python-dotenv
-
-Install requests to send HTTP requests to the OpenWeatherMap API:
-
-python -m pip install requests
+`python -m pip install -r requirements.txt`
 
 ### 2. Configure environment variables
 
 Create a file named .env in the project root directory and add your MySQL connection details:
 
 
-    DB_HOST="your credentials"
-    DB_PORT="your credentials"
-    DB_USER="your credentials"
-    DB_PASSWORD="your credentials"
-    DB_NAME=group_project
-    API_KEY="your credentials"
+    DB_HOST="localhost"
+    DB_PORT="3306"
+    DB_USER="your_msql_usernae"
+    DB_PASSWORD="your_mysql_password"
+    DB_NAME="group_project"
+    API_KEY="your_openweathermap_api_key"  # See Section 5 for more information.
 
-Replace the example values with your own MySQL credentials. Do not commit your .env file to Git. Add .env to your .gitignore file to protect your credentials.
+Replace the example values with your own MySQL credentials and OpenWeatherMap API key. Do not commit your .env file to Git. Add .env to your .gitignore file to protect your credentials.
 
 ### 3. Test the database connection
-Run `python db_utils.py` to verify that your MySQL credentials are correct.
+
+Before starting the application, make sure your MySQL server is running.
+Run the following command to verify that your MySQL connection details are correct:
+
+`python db_utils.py`
+
+If connection is succesful, you should see the following:
+
+`Successfully connected to MySQL!`
+
+At this stage, the connection does not specify a database because the group_project database has not yet been created.
 
 ### 4. Create the database and tables
 
-Once the connection has been verified, run `python create_database.py`.
+Once the MySQL connection has been verified, run:
+
+`python create_database.py`
 
 This creates the group_project database if it doesn't already exist and creates the required tables. 
-Once the database had been created, please uncomment the `database": os.getenv("DB_NAME")` in the config.py file.
+Once the database had been created, please open config.py and uncomment the following configuration:
 
+`"database": os.getenv("DB_NAME")` 
+
+This ensures that the application connects to the group_project database.
 
 ### 5. Set up the pet mood feature
 
@@ -53,4 +64,6 @@ The pet mood feature requires an API key from OpenWeatherMap.
     4. Add the key to your .env file using the API_KEY variable described above.
 
 The application uses the OpenWeatherMap API to retrieve weather information for the location stored in the child's database record. The current weather condition is then used to determine the pet's mood.
+
+Once these steps are complete, you can start the application.
 
