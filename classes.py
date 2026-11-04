@@ -47,6 +47,7 @@ class Parent:
         else:
             raise ValueError("Invalid status. A chore must be either 'approved' or 'rejected'. ")
 
+    @staticmethod
     def view_pending_chores_for_approval(self, child_id):
         """This gets all the completed chores by the child awaiting approval from the parent
            It filters them by the pending status in the ChoreCompletion table"""
