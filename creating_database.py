@@ -159,7 +159,113 @@ def add_data_pet_stages():
         cursor.close()
         connection.close()
 
+def add_dummy_data():
+    """ adding dummy account data, with child ID 1 Ralph having completed enough chores to evolve """
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("USE group_project")
+
+    parent_insert = [
+        (1, "Amanda")
+    ]
+    parent_query = """
+            INSERT IGNORE INTO Parent
+            (parent_id, parent_name)
+            VALUES (%s, %s)"""
+
+    child_insert = [
+        (1, "Ralph", 1, "Cornwall"),
+        (2, "Winston", 1, "Cornwall")
+    ]
+    child_query = """
+            INSERT IGNORE INTO Child
+            (child_id, child_name, parent_id, location)
+            VALUES (%s, %s, %s, %s)"""
+    
+    chore_insert = [
+        (1, "Tidy your bedroom", 2.50, 1, 1),
+        (2, "Wash the dishes", 5.00, 1, 1),
+        (3, "Feed the cat", 0.50, 1, 1),
+        (4, "Hoover the house", 5.00, 1, 1),
+    ]
+
+    chore_query = """
+        INSERT IGNORE INTO Chore
+        (chore_id, chore_name, chore_value, parent_id, assigned_child_id)
+        VALUES (%s, %s, %s, %s, %s)"""
+    
+    completion_insert = [
+        (1, 1, 1, "approved"),
+        (2, 1, 1, "approved"),
+        (3, 1, 1, "approved"),
+        (4, 1, 1, "approved"),
+        (5, 2, 1, "approved"),
+        (6, 2, 1, "approved"),
+        (7, 2, 1, "approved"),
+        (8, 3, 1, "approved"),
+        (9, 3, 1, "approved"),
+        (10, 3, 1, "approved"),
+        (11, 1, 1, "pending"),
+        (12, 2, 1, "pending"),
+        (13, 3, 1, "rejected"),
+    ]
+    completion_query = """
+        INSERT IGNORE INTO ChoreCompletion
+        (completion_id, chore_id, child_id, status)
+        VALUES (%s, %s, %s, %s)"""
+
+    transaction_insert = [
+    (1, 1.00, "Tidy bedroom", 1, 1),
+    (2, 1.00, "Tidy bedroom", 1, 2),
+    (3, 1.00, "Tidy bedroom", 1, 3),
+    (4, 1.00, "Tidy bedroom", 1, 4),
+    (5, 0.50, "Wash dishes", 1, 5),
+    (6, 0.50, "Wash dishes", 1, 6),
+    (7, 0.50, "Wash dishes", 1, 7),
+    (8, 0.50, "Feed the cat", 1, 8),
+    (9, 0.50, "Feed the cat", 1, 9),
+    (10, 0.50, "Feed the cat", 1, 10),
+    ]
+
+    transaction_query = """
+        INSERT IGNORE INTO Transactions
+        (transaction_id, amount, description, child_id, completion_id)
+        VALUES (%s, %s, %s, %s, %s)"""
+
+    pet_insert = [
+    (1, "Fluffy", 1, 1),
+    ]
+
+    pet_query = """
+        INSERT IGNORE INTO Pet
+        (pet_id, pet_name, child_id, current_stage_id)
+        VALUES (%s, %s, %s, %s)"""
+
+    try:
+        for row in parent_insert:
+            cursor.execute(parent_query, row)
+        for row in child_insert:
+            cursor.execute(child_query, row)
+        for row in chore_insert:
+            cursor.execute(chore_query, row)
+        for row in completion_insert:
+            cursor.execute(completion_query, row)
+        for row in transaction_insert:
+            cursor.execute(transaction_query, row)
+        for row in pet_insert:
+            cursor.execute(pet_query, row)
+        connection.commit()
+    except mysql.connector.Error as error:
+        print(f"Parent data insert failed: {error}")
+        connection.rollback()
+        raise
+    finally:
+        cursor.close()
+        connection.close()
+
 if __name__ == "__main__":
     create_database()
     create_tables()
     add_data_pet_stages()
+    add_dummy_data()
