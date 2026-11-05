@@ -63,6 +63,17 @@ class Child:
         self.child_name = child_name
         self.parent_id = parent_id
         self.location = location
+
+    # Creates a new child in the database.
+    @staticmethod
+    def create(child_name, parent_id, location):
+
+        child_id = db_utils.insert_child(
+            child_name, parent_id, location
+        )
+
+        return Child(child_id, child_name, parent_id, location)
+
     
     # Retrieves a child by ID and creates a Child object. Avoiding code repetition.
     @staticmethod
