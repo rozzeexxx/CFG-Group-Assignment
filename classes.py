@@ -55,15 +55,6 @@ class Parent:
             raise ValueError("Invalid status. A chore must be either 'approved' or 'rejected'. ")
 
         
-
-
-# set_chore_inactive() -> calls db_utils.select_chore() then db_utils.update_inactive_chore()
-
-# get_pending_completions() -> calls db_utils.select_pending_completions()
-
-# review_chore() -> calls db_utils.select_completion() then either db_utils.approve_pay() or db_utils.reject_completion()
-
-
 """ Child class """
 class Child:
 
@@ -72,6 +63,16 @@ class Child:
         self.child_name = child_name
         self.parent_id = parent_id
         self.location = location
+
+    # Creates a new child in the database.
+    @staticmethod
+    def create(child_name, parent_id, location):
+
+        child_id = db_utils.insert_child(
+            child_name, parent_id, location
+        )
+
+        return Child(child_id, child_name, parent_id, location)
 
     
     # Retrieves a child by ID and creates a Child object. Avoiding code repetition.
