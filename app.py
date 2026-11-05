@@ -2,23 +2,25 @@
 
 from flask import Flask, jsonify, request
 import db_utils
-from classes import PetStage
 import mysql.connector
 
 # Imports for the child routes and to be able to determine the pet's mood.
 from db_utils import fetch_child_by_id
-from db_utils import get_pet_with_child_city
 from weather_utils import getting_coordinates, getting_weather, pet_mood
-from classes import Child, Parent, Pet
+from classes import Child, Parent, Pet, PetStage
 
 app = Flask(__name__)
 
 # Flask sorts JSON keys alphabetically by default in some configurations. I would like to have them back in the order in which they are written.
 app.json.sort_keys = False
 
+# Tree is built when the file runs
+stages, starting_stage = PetStage.build_tree()
+
+
 @app.route('/')
 def home():
-    return jsonify("Welcome to Chore Buddy!")
+    return jsonify("Welcome to Chore Buddy!")    
 
 """ Parent routes - Lina """
 # /parents create a parent - Lina
@@ -27,30 +29,7 @@ def home():
 
 
 """ Child routes - Mikayla & Orsi """
-
-# Post method for child creation. 
-# Route: '/child'
-@app.route('/child', methods=['POST'])
-def create_child():
-
-    data = request.get_json()
-
-    child_name = data.get("child_name")
-    parent_id = data.get("parent_id")
-    location = data.get("location")
-
-    if not child_name or parent_id is None or not location:
-        return jsonify({"message": "Missing child information."}), 400
-
-    child = Child.create(child_name, parent_id, location)
-
-    return jsonify({
-        "message": "Child created successfully.",
-        "child_id": child.child_id,
-        "child_name": child.child_name,
-        "parent_id": child.parent_id,
-        "location": child.location
-    }), 201
+# /children create a child - Mikayla
 
 
 # Returns a child with a specified ID.
@@ -111,8 +90,7 @@ def get_balance_and_chores_completed(child_id):
 
 
 
-""" Chores routes - Samira & Medha """
-
+#------------------------------------ Chores routes - Samira & Medha 
 
 # This route allows a parent to create a new chore for one of their children.
 @app.route('/chores', methods=['POST'])
@@ -133,11 +111,7 @@ def add_chore():
 
     return jsonify({"message": "Chore created successfully", "chore_id": new_chore_id}), 201
 
-
-# /chores/<id> parent deletes a chore that hasn't been completed - Samira
-
 # This route allows a parent to delete a chore if it has no completion history.
-
 @app.route('/chores/<int:chore_id>', methods=['DELETE'])
 def delete_chore(chore_id):
     try:
@@ -153,7 +127,7 @@ def delete_chore(chore_id):
 
         # Check if the chore has any completion history
         completion = db_utils.fetch_one_query(
-            "SELECT completion_id FROM ChoreCompletion WHERE chore_id = %s",
+            "SELECT completion_id FROM ChoreCompletion WHERE chore_id = %s LIMIT 1",
             (chore_id,)
         )
 
@@ -199,7 +173,7 @@ def complete_chore(chore_id):
     return jsonify({"message": "Chore marked as complete, awaiting approval", "completion_id": new_completion_id}), 201
 
 
-""" Completion route - Daisy """
+#--------------------------------------- Completion route - Daisy 
 
 # /completions/<id>/review - parent approves and pays, or rejects a completion - Daisy
 @app.route('/completions/<int:completion_id>/review', methods=['POST'])
@@ -217,8 +191,7 @@ def review_chore_route(completion_id):
 
     return jsonify({"message": f"Chore {completion_id} is {status}"}), 200 
 
-""" Pet routes - Roselle & Orsi """
-stages, starting_stage = PetStage.build_tree()
+#------------------------------------- Pet routes - Roselle & Orsi
 
 @app.route('/pet/<int:child_id>/create', methods = ["POST"])
 def pet_creation(child_id):
@@ -331,7 +304,18 @@ def get_pet_status(child_id):
                     "mood": mood,
                     "sleep_message": sleep_message}), 200
 
+#-------------------------------------------- Parent route
+# /parents/<id>/pending list completed chores awaiting review - Roselle
+@app.route('/parents/<int:parent_id>/children/<int:child_id>/pending', methods = ["GET"])
+def view_completed_chores_pending(child_id, parent_id):
+    """ This route allows a parent to view a child's list of completed chores that they need to review """
+    # Wrapped in try/except since exception handling for child not existing or not belonging to this parent exists in the class file
+    try:
+        chores = Parent.view_pending_chores_for_approval(child_id, parent_id)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 404
 
+    return jsonify(chores), 200
     
 # To be able to run it:  
 if __name__ == "__main__":

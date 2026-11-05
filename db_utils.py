@@ -285,3 +285,13 @@ def reject_completion(completion_id):
         WHERE completion_id = %s
     """
     return modify_query(query, [completion_id])
+
+def get_pending_chores(child_id):
+    """Gets all the completed chores awaiting review by the parent"""
+    query = """
+            SELECT cc.completion_id, Chore.chore_name, Chore.chore_value, cc.completed_at
+            FROM Chore JOIN ChoreCompletion as cc USING (chore_id)
+            WHERE cc.child_id = %s AND cc.status = 'pending'
+            ORDER BY cc.completed_at
+            """
+    return fetch_all_query(query, [child_id])

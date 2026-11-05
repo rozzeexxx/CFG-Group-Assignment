@@ -4,18 +4,11 @@ from db_utils import get_connection
 from datetime import datetime, time # Used in the Pet class.
 from db_utils import select_pending_completions, approve_completion_and_pay, reject_completion 
 
-""" User class (the parent class that the below inherit from) """
-# __init__
-
-"""Parent class"""
-
 
 class Parent:
     def __init__(self, parent_id, parent_name):
         self.parent_id = parent_id
         self.parent_name = parent_name
-
-    # create() creates parent -> calls db_utils.insert_parent()
 
     def add_chore(self, chore_name, chore_value, assigned_child_id):
         """creates a new chore for one of this parent's children, as long as the chore is named, the child belongs to this parent and the value is above £0"""
@@ -54,8 +47,15 @@ class Parent:
         else:
             raise ValueError("Invalid status. A chore must be either 'approved' or 'rejected'. ")
 
-        
-""" Child class """
+    @staticmethod
+    def view_pending_chores_for_approval(child_id, parent_id):
+        """This gets all the completed chores by the child awaiting approval from the parent
+           It filters them by the pending status in the ChoreCompletion table"""
+        child_data = db_utils.fetch_child_by_id(child_id)
+        if not child_data or child_data["parent_id"] != parent_id:
+            raise ValueError("Child not found for this parent")
+        return db_utils.get_pending_chores(child_id)
+
 class Child:
 
     def __init__(self, child_id, child_name, parent_id, location):
@@ -63,17 +63,6 @@ class Child:
         self.child_name = child_name
         self.parent_id = parent_id
         self.location = location
-
-    # Creates a new child in the database.
-    @staticmethod
-    def create(child_name, parent_id, location):
-
-        child_id = db_utils.insert_child(
-            child_name, parent_id, location
-        )
-
-        return Child(child_id, child_name, parent_id, location)
-
     
     # Retrieves a child by ID and creates a Child object. Avoiding code repetition.
     @staticmethod
@@ -91,22 +80,17 @@ class Child:
             child_data["location"]
         )
 
-    # get_chores()
     # Returns all chores assigned to the child.
     def get_chores(self):
         return db_utils.fetch_chores_for_child(self.child_id)
-
     
-    # get_chore_count()
     # Returns the number of approved chores completed by the child.
     def get_chore_count(self):
         return db_utils.get_chore_count(self.child_id)
     
-    # get_balance()
     # Returns the current balance of the child.
     def get_balance(self):
         return db_utils.get_child_balance(self.child_id)
-
 
     def complete_chore(self, chore_id, status=None):
         """marks a chore as complete, pending the parent's approval"""
@@ -121,8 +105,6 @@ class Child:
         new_completion_id = db_utils.insert_completion(chore_id, self.child_id, status)
         return new_completion_id
 
-
-""" Pet class """
 class Pet:
     def __init__(self, pet_id, pet_name, child_id, current_stage_id):
         self.id = pet_id
@@ -194,7 +176,6 @@ class Pet:
         # otherwise if not enough chores raise exception
             raise ValueError(f"You need to complete {next_stage.chores_required - chore_count} more chores to evolve.")
 
-""" Pet stages class """
 class PetStage:
     def __init__(self, stage_id, stage_name, theme, chores_required, parent_stage_id):
         self.id = stage_id
