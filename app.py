@@ -32,6 +32,31 @@ def home():
 # /children create a child - Mikayla
 
 
+# Post method for child creation. 
+# Route: '/child'
+@app.route('/child', methods=['POST'])
+def create_child():
+
+    data = request.get_json()
+
+    child_name = data.get("child_name")
+    parent_id = data.get("parent_id")
+    location = data.get("location")
+
+    if not child_name or parent_id is None or not location:
+        return jsonify({"message": "Missing child information."}), 400
+
+    child = Child.create(child_name, parent_id, location)
+
+    return jsonify({
+        "message": "Child created successfully.",
+        "child_id": child.child_id,
+        "child_name": child.child_name,
+        "parent_id": child.parent_id,
+        "location": child.location
+    }), 201
+
+
 # Returns a child with a specified ID.
 # Route: '/child/<int:child_id>'
 @app.route('/child/<int:child_id>')
