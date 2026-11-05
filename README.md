@@ -65,5 +65,17 @@ The pet mood feature requires an API key from OpenWeatherMap.
 
 The application uses the OpenWeatherMap API to retrieve weather information for the location stored in the child's database record. The current weather condition is then used to determine the pet's mood.
 
-Once these steps are complete, you can start the application.
+### 6. Run Flask application
+Once these steps are complete, you can start the Flask application by running `python app.py` in a separate terminal.
+
+### 7. Run the user console
+You're finally ready to interact with our app!
+
+Make sure the Flask app is running in a separate terminal then run `python main.py`. We have dummy data for you to log in to, so the parent's log in ID is '1'.
+
+From there you can select menu options, switch user, or quit.
+
+### 8. Testing
+To run all the tests
+`python -m unittest -v`
 
