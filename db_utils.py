@@ -131,6 +131,20 @@ def select_all_evolutions():
 # -----------------------------------------------------------------------------------------------------------------------------------
 
 # Database queries for child table and location of the pet.
+def insert_child(child_name, parent_id, location):
+    """ Insert a new child record into the Child table. """
+
+    query = """
+        INSERT INTO child (child_name, parent_id, location)
+        VALUES (%s, %s, %s)
+    """
+
+    parameters = (child_name, parent_id, location)
+
+    child_id = modify_query(query, parameters)
+
+    return child_id
+
 
 
 def fetch_child_by_id(child_id):
