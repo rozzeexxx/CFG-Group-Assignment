@@ -22,10 +22,17 @@ stages, starting_stage = PetStage.build_tree()
 def home():
     return jsonify("Welcome to Chore Buddy!")    
 
-""" Parent routes - Lina """
-# /parents create a parent - Lina
+#-------------------------------------------- Parent route
+@app.route('/parents/<int:parent_id>/children/<int:child_id>/pending', methods = ["GET"])
+def view_completed_chores_pending(child_id, parent_id):
+    """ This route allows a parent to view a child's list of completed chores that they need to review """
+    # Wrapped in try/except since exception handling for child not existing or not belonging to this parent exists in the class file
+    try:
+        chores = Parent.view_pending_chores_for_approval(child_id, parent_id)
+    except ValueError as error:
+        return jsonify({"error": str(error)}), 404
 
-# /parents/<id>/pending list completed chores awaiting review - Lina
+    return jsonify(chores), 200
 
 @app.route('/parents',methods=['POST'])
 def create_parent():
@@ -43,13 +50,8 @@ def create_parent():
         'parent_id': parent.parent_id,
         'parent_name': parent.parent_name
     }),201
-                
 
-
-""" Child routes - Mikayla & Orsi """
-# /children create a child - Mikayla
-
-
+#---------------------------------Child routes - Mikayla & Orsi
 # Post method for child creation. 
 # Route: '/child'
 @app.route('/child', methods=['POST'])
@@ -129,9 +131,6 @@ def get_balance_and_chores_completed(child_id):
         "balance": float(balance),
         "completed_chores": chore_count
     }), 200
-    
-
-
 
 #------------------------------------ Chores routes - Samira & Medha 
 
@@ -346,19 +345,6 @@ def get_pet_status(child_id):
                     "location": city_name,
                     "mood": mood,
                     "sleep_message": sleep_message}), 200
-
-#-------------------------------------------- Parent route
-# /parents/<id>/pending list completed chores awaiting review - Roselle
-@app.route('/parents/<int:parent_id>/children/<int:child_id>/pending', methods = ["GET"])
-def view_completed_chores_pending(child_id, parent_id):
-    """ This route allows a parent to view a child's list of completed chores that they need to review """
-    # Wrapped in try/except since exception handling for child not existing or not belonging to this parent exists in the class file
-    try:
-        chores = Parent.view_pending_chores_for_approval(child_id, parent_id)
-    except ValueError as error:
-        return jsonify({"error": str(error)}), 404
-
-    return jsonify(chores), 200
     
 # To be able to run it:  
 if __name__ == "__main__":
