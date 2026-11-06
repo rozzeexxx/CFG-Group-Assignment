@@ -27,6 +27,24 @@ def home():
 
 # /parents/<id>/pending list completed chores awaiting review - Lina
 
+@app.route('/parents',methods=['POST'])
+def create_parent():
+    
+    data=request.get_json()
+    
+    parent_name =data.get('parent_name')
+    
+    if not parent_name:
+        return jsonify({'message':'Missing parent information.'}),400
+    parent = Parent.create(parent_name)
+    
+    return jsonify({
+        'message': 'Parent created successfully.',
+        'parent_id': parent.parent_id,
+        'parent_name': parent.parent_name
+    }),201
+                
+
 
 """ Child routes - Mikayla & Orsi """
 # /children create a child - Mikayla

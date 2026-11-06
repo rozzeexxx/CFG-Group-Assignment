@@ -91,6 +91,15 @@ def insert_completion(chore_id, child_id, status=None):
     parameters = [chore_id, child_id, status]
     return modify_query(query, parameters)
 
+#Insert a new parent into the database 
+def insert_parent(parent_name):
+    query ="""
+    INSERT INTO Parent(parent_name)
+    VALUES (%s)
+"""
+    parameters = (parent_name,)
+    return modify_query(query, parameters)
+
 #----------------------------------- Pet db queries
 def insert_pet(pet_name, child_id, current_stage_id):
     """ creates pet for child and returns the pet_id"""

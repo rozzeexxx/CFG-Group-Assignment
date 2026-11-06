@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 from app import app, stages
-from classes import Child, Pet
+from classes import Parent,Child, Pet
 from weather_utils import getting_coordinates, getting_weather
 import mysql.connector
 
@@ -59,6 +59,49 @@ class TestChildClass(unittest.TestCase):
         mock_insert.assert_called_once_with(
             "Lisa", 1, "Paris"
         )
+# Test the POST route for creating a parent
+class TestCreateParent(unittest.TestCase):
+    
+    def setUp(self):
+        app.config["TESTING"] = True
+        self.client = app.test_client()
+        
+        #Test creating a parent successfully
+    @patch("app.Parent.create")
+    def test_create_parent(self,mock_create):
+            
+        mock_create.return_value = Parent(
+            5, 
+            "Alice"
+        )
+       
+        response = self.client.post(
+           "/parents",
+           json={"parent_name": "Alice"}
+        )
+        self.assertEqual(response.status_code, 201)
+        
+        self.assertEqual(response.get_json(),{
+            "message": "Parent created successfully.",
+            "parent_id": 5,
+            "parent_name": "Alice"
+        })
+        
+        # Check that Parent.create() was called correctly.
+        mock_create.assert_called_once_with("Alice")
+        
+    #What if the parent name is missing?
+    @patch("app.Parent.create")
+    def test_create_parent_missing_data(self, mock_create):
+        
+        response = self.client.post("/parents",json = {})
+        
+        self.assertEqual(response.get_json(), {
+            "message": "Missing parent information."
+        })
+        
+        # Parent.Create() should not be called.
+        mock_create.assert_not_called()
 
 # Test the POST route for creating a child.
 class TestCreateChild(unittest.TestCase):
@@ -776,7 +819,30 @@ class TestCompleteChore(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(response.get_json(), {"error": "This chore is not assigned to this child"})
 
-
+# Test viewing pending chores
+class TestPendingChores(unittest.TestCase):
+    
+    def setUp(self):
+        self.client = app.test_client()
+        
+    @patch("app.Parent.view_pending_chores_for_approval")
+    def test_pending_chores(self, mock_pending):
+        mock_pending.return_value = [{"chore_id": 1}]
+        
+        response = self.client.get("/parents/1/children/2/pending")
+        
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), [{"chore_id": 1}])
+        
+    @patch("app.Parent.view_pending_chores_for_approval")
+    def test_pending_chores_not_found(self, mock_pending):
+        mock_pending.side_effect = ValueError("Not found")
+        
+        response = self.client.get("/parents/1/children/2/pending")
+        
+        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.get_json(),{"error": "Not found"})
+        
 
 
 

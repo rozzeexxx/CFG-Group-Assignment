@@ -9,6 +9,12 @@ class Parent:
     def __init__(self, parent_id, parent_name):
         self.parent_id = parent_id
         self.parent_name = parent_name
+        
+# Creates a new parent in the database after adding parent route
+    @staticmethod
+    def create(parent_name):
+        parent_id=db_utils.insert_parent(parent_name)
+        return Parent(parent_id,parent_name)
 
     def add_chore(self, chore_name, chore_value, assigned_child_id):
         """creates a new chore for one of this parent's children, as long as the chore is named, the child belongs to this parent and the value is above £0"""
