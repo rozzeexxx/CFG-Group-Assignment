@@ -229,6 +229,21 @@ def get_balance(user_id):
 
 #------------------------------------- Menus
 
+def register_menu():
+    """ This method is for registering a new parent """
+    while True:
+        parent_name = input("What is your name?: ").strip()
+        if not parent_name.isalpha():
+            print("Please enter a valid name with no numbers or characters")
+            continue
+        else:
+            break
+    response = send_request_to_endpoint("post", 'parents', {"parent_name": parent_name})
+    if not response:
+        return
+    print(f"Your account has been created, your ID is {response["parent_id"]}. Keep a note of this to log in")
+    return response["parent_id"], "parent"
+
 def login_menu():
     while True:
         role = input("Are you a parent or a child? Type 'parent', 'child', or 'back' to leave: ").lower().strip()
@@ -252,7 +267,7 @@ def parent_menu(user_id):
         action = input("""
             What would you like to do?
             1: Add a child 
-            2: Add a chore
+            2: Add a repeating chore
             3: Delete a chore that hasn't been completed
             4: See pending chores for approval
             5: Approve or reject a pending chore
@@ -302,7 +317,7 @@ def child_menu(user_id):
         5: See what your pet could become
         6: See what your pet is doing
         7: Evolve your pet
-        8: Switch user
+        8: Log out
         9: Quit\n:""")
 
         if action == "1":
@@ -345,7 +360,7 @@ def child_menu(user_id):
 
 while True:
     print("Welcome to Chore Buddy\n")
-    action = input("What would you like to do? Login, or Quit?: ").lower().strip()
+    action = input("What would you like to do? Login, Register a new parent, or Quit?: ").lower().strip()
     if action == "quit":
         print("Goodbye!")
         break
@@ -354,8 +369,13 @@ while True:
         if result is None:
             continue
         user_id, role = result
+    elif action == "register":
+        result = register_menu()
+        if result is None:
+            continue
+        user_id, role = result
     else:
-        print("Please type login, or quit")
+        print("Please type login, register, or quit")
         continue
 
     # menu options divided into parent and child so they can perform multiple actions in one session
