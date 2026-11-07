@@ -410,6 +410,74 @@ class TestWeatherAPI(unittest.TestCase):
 
         self.assertEqual(weather["condition"], "Clouds")
 
+    # Tests when the location is not found.
+    @patch("weather_utils.requests.get")
+    def test_location_not_found(self, mock_get):
+
+        mock_response = Mock()
+
+        mock_response.json.return_value = []
+
+        mock_response.raise_for_status.return_value = None
+        mock_get.return_value = mock_response
+
+        coordinates = getting_coordinates("UnknownCity")
+
+        self.assertIn("error", coordinates)
+
+        self.assertEqual(
+            coordinates["error"],
+            "Location is not found."
+        )
+
+    # Tests when the location is without latitude or longitude.
+    @patch("weather_utils.requests.get")
+    def test_coordinates_not_found(self, mock_get):
+
+        mock_response = Mock()
+
+        # Simulates missing coordinates.
+        mock_response.json.return_value = [
+            {
+                "lat": None,
+                "lon": None
+            }
+        ]
+
+        mock_response.raise_for_status.return_value = None
+        mock_get.return_value = mock_response
+
+        coordinates = getting_coordinates("London")
+
+        self.assertIn("error", coordinates)
+
+        self.assertEqual(
+            coordinates["error"],
+            "Coordinates are not found."
+        )
+
+    # Tests for missing weather information.
+    @patch("weather_utils.requests.get")
+    def test_weather_information_missing(self, mock_get):
+
+        # Creates a mock response.
+        mock_response = Mock()
+
+        # Simulates an empty API response.
+        mock_response.json.return_value = {}
+
+        mock_response.raise_for_status.return_value = None
+        mock_get.return_value = mock_response
+
+        weather = getting_weather(51, 0)
+
+        self.assertIn("error", weather)
+
+        self.assertEqual(
+            weather["error"],
+            "Unable to retrieve weather data."
+        )
+
 # Tests for deleting a chore that has not been completed
 
 class TestDeleteChore(unittest.TestCase):
