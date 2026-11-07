@@ -14,8 +14,8 @@ app = Flask(__name__)
 # Flask sorts JSON keys alphabetically by default in some configurations. I would like to have them back in the order in which they are written.
 app.json.sort_keys = False
 
-# Tree is built when the file runs
-stages, starting_stage = PetStage.build_tree()
+# Tree placeholder with stages as an empty dict, and no starting stage yet
+stages, starting_stage = {}, None
 
 
 @app.route('/')
@@ -348,4 +348,6 @@ def get_pet_status(child_id):
     
 # To be able to run it:  
 if __name__ == "__main__":
+    # Moved tree building when the app runs rather than when imported
+    stages, starting_stage = PetStage.build_tree()
     app.run(debug=True)
