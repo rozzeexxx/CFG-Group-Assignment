@@ -71,7 +71,9 @@ Once these steps are complete, you can start the Flask application by running `p
 ### 7. Run the user console
 You're finally ready to interact with our app!
 
-Make sure the Flask app is running in a separate terminal then run `python main.py`. We have dummy data for you to log in to, so the parent's log in ID is '1'.
+Make sure the Flask app is running in a separate terminal then run `python main.py`. We have dummy data for you to log in to, so the parent's log in ID is '1', with two children accounts IDs 1 and 2.
+
+Or you can register and create your own parent and child accounts.
 
 From there you can select menu options, switch user, or quit.
 
