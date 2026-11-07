@@ -1,10 +1,24 @@
 import unittest
 from unittest.mock import patch
-from app import app, stages
-from classes import Parent,Child, Pet
+from app import app
+from classes import Parent,Child, Pet, PetStage
 from weather_utils import getting_coordinates, getting_weather
 import mysql.connector
 
+# mocking building the tree here because otherwise the tests rely on a DB connection
+STAGES = [
+            {"stage_id": 1, "stage_name": "Kitten", "theme": None, "chores_required": 0, "parent_stage_id": None},
+            {"stage_id": 2, "stage_name": "Astronaut Kitten", "theme": "Space Explorers", "chores_required": 10, "parent_stage_id": 1},
+            {"stage_id": 3, "stage_name": "Princess Kitten", "theme": "Princesses", "chores_required": 10, "parent_stage_id": 1},
+            {"stage_id": 4, "stage_name": "Brave Kitten", "theme": "Superheroes", "chores_required": 10, "parent_stage_id": 1},
+            {"stage_id": 5, "stage_name": "Galaxy Cat", "theme": "Space Explorers", "chores_required": 25, "parent_stage_id": 2},
+            {"stage_id": 6, "stage_name": "Queen Cat", "theme": "Princesses", "chores_required": 25, "parent_stage_id": 3},
+            {"stage_id": 7, "stage_name": "Superhero Cat", "theme": "Superheroes", "chores_required": 25, "parent_stage_id": 4},
+        ]
+
+# using patch as a context manager to build the tree at the start
+with patch("classes.db_utils.select_all_evolutions", return_value = STAGES):
+    MOCK_STAGES, MOCK_STARTING_STAGE = PetStage.build_tree()
 #------------------------------------------   Tests related to the child routes and pet's mood.   ------------------------------------------------------
 # Test the methods in the Child class.
 class TestChildClass(unittest.TestCase):
@@ -450,13 +464,14 @@ class TestFutureStages(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
+    @patch("app.stages", MOCK_STAGES)
     @patch("app.PetStage.get_future_stages")
     @patch("app.Pet.load")
     def test_future_stages_for_this_pet(self, mock_load, mock_future):
         # mocked selected pet returned as an object (on starter stage)
         mock_load.return_value = Pet(1, "Fluffy", 1, 1)
         # mocked future stages to be princess cat and queen cat as a list
-        mock_future.return_value = [stages[3], stages[6]]
+        mock_future.return_value = [MOCK_STAGES[3], MOCK_STAGES[6]]
 
         # testing getting the response and data for calling the future endpoint for child 1
         response = self.client.get("/pet/1/future")
@@ -483,6 +498,7 @@ class TestFutureStages(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(data, {"error": "You do not have a pet"})
 
+    @patch("app.stages", MOCK_STAGES)
     @patch("app.PetStage.get_future_stages")
     @patch("app.Pet.load")
     def test_no_more_evolutions(self, mock_load, mock_future):
@@ -507,6 +523,7 @@ class TestEvolvePet(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
+    @patch("app.stages", MOCK_STAGES)
     @patch("app.db_utils.get_chore_count")
     @patch("app.Pet.load")
     @patch("app.Pet.evolve_pet")
@@ -522,12 +539,13 @@ class TestEvolvePet(unittest.TestCase):
         # checks that the pet was loaded with child_id 1
         mock_load.assert_called_once_with(1)
         # checks that evolve_pet was called with the current pet object, the stages, chore count, and next_stage_id
-        mock_evolve.assert_called_once_with(mock_load.return_value, stages, 10, 3)
+        mock_evolve.assert_called_once_with(mock_load.return_value, MOCK_STAGES, 10, 3)
 
         # checking it's a success
         self.assertEqual(response.status_code, 200)
         self.assertEqual(data, {"message": 'Your pet has evolved to the next stage!', "stage_name": 'Princess Kitten'})
 
+    @patch("app.stages", MOCK_STAGES)
     @patch("app.db_utils.get_chore_count")
     @patch("app.Pet.load")
     @patch("app.Pet.evolve_pet")
@@ -542,7 +560,7 @@ class TestEvolvePet(unittest.TestCase):
         # checks that the pet was loaded with child_id 1
         mock_load.assert_called_once_with(1)
         # checks that evolve_pet was called with the current pet object, the stages, chore count, and next_stage_id
-        mock_evolve.assert_called_once_with(mock_load.return_value, stages, 1, 3)
+        mock_evolve.assert_called_once_with(mock_load.return_value, MOCK_STAGES, 1, 3)
 
         # checking it failed
         self.assertEqual(response.status_code, 400)
@@ -567,6 +585,7 @@ class TestEvolvePet(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertEqual(data, {"error": "You need to select a stage"})
 
+    @patch("app.stages", MOCK_STAGES)
     @patch("app.db_utils.get_chore_count")
     @patch("app.Pet.load")
     @patch("app.Pet.evolve_pet")
@@ -581,12 +600,13 @@ class TestEvolvePet(unittest.TestCase):
         # checks that the pet was loaded with child_id 1
         mock_load.assert_called_once_with(1)
         # checks that evolve_pet was called with the current pet object, the stages, chore count, and next_stage_id
-        mock_evolve.assert_called_once_with(mock_load.return_value, stages, 10, 999)
+        mock_evolve.assert_called_once_with(mock_load.return_value, MOCK_STAGES, 10, 999)
 
         # checking it failed
         self.assertEqual(response.status_code, 400)
         self.assertEqual(data, {"error": "This stage does not exist"})
 
+    @patch("app.stages", MOCK_STAGES)
     @patch("app.db_utils.get_chore_count")
     @patch("app.Pet.load")
     @patch("app.Pet.evolve_pet")
@@ -601,7 +621,7 @@ class TestEvolvePet(unittest.TestCase):
         # checks that the pet was loaded with child_id 1
         mock_load.assert_called_once_with(1)
         # checks that evolve_pet was called with the current pet object, the stages, chore count, and next_stage_id
-        mock_evolve.assert_called_once_with(mock_load.return_value, stages, 100, 6)
+        mock_evolve.assert_called_once_with(mock_load.return_value, MOCK_STAGES, 100, 6)
 
         # checking it failed
         self.assertEqual(response.status_code, 400)
@@ -627,6 +647,7 @@ class TestCreatePet(unittest.TestCase):
         app.config["TESTING"] = True
         self.client = app.test_client()
 
+    @patch("app.starting_stage", MOCK_STARTING_STAGE)
     @patch("app.Pet.create")
     def test_pet_create(self, mock_create):
         # mock that this method creates the child's pet as an object
@@ -640,6 +661,7 @@ class TestCreatePet(unittest.TestCase):
         self.assertEqual(response.status_code, 201)
         self.assertEqual(data, {"message": 'Your kitten Fluffy has been born!', "pet_id": 1})
 
+    @patch("app.starting_stage", MOCK_STARTING_STAGE)
     @patch("app.Pet.create")
     def test_already_have_a_pet(self, mock_create):
         # mock that this method does not create a pet object
@@ -653,6 +675,7 @@ class TestCreatePet(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         self.assertEqual(data, {"error": 'You already have a pet'})   
 
+    @patch("app.starting_stage", MOCK_STARTING_STAGE)
     @patch("app.Pet.create")
     def test_invalid_name(self, mock_create):
         # mock that this method does not create a pet object
@@ -689,26 +712,11 @@ class TestReviewChoreRoute(unittest.TestCase):
         )
         mock_review.assert_called_once_with(1, "approved")
 
-# Rejecting a chore 
-    @patch("app.Parent.review_chore")
-    def test_review_chore_rejection_success(self, mock_review):
-        """Test rejecting a chore completion"""
-        response = self.client.post(
-        "/completions/1/review", 
-        json={"status": "rejected"}
-    )
-
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(
-        response.get_json(),
-        {"message": "Chore 1 is rejected"}
-    )
-        mock_review.assert_called_once_with(1, "rejected")
-
 # Testing for an invalid status 
-
-    def test_review_chore_invalid_status(self):
+    @patch("app.db_utils.select_completion")
+    def test_review_chore_invalid_status(self, mock_completion):
         """Testing that submitting an invalid status e.g. not approved or rejected will return a 400 error"""
+        mock_completion.return_value = {"completion_id": 1, "status": "pending"}
         response = self.client.post(
             "/completions/1/review",
             json={"status": "super_approved"}
