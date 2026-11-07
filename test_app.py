@@ -1,5 +1,6 @@
 import unittest
-from unittest.mock import patch
+import requests
+from unittest.mock import patch, Mock
 from app import app
 from classes import Parent,Child, Pet, PetStage
 from weather_utils import getting_coordinates, getting_weather
@@ -350,8 +351,26 @@ class TestPetStatusRoute(unittest.TestCase):
 
 # Test whether the coordinates can be retrieved successfully.
 class TestWeatherAPI(unittest.TestCase):
-    
-    def test_getting_coordinates(self):
+
+    # Test whether coordinates can be retrieved succesfully.
+    @patch("weather_utils.requests.get")
+    def test_getting_coordinates(self, mock_get):
+
+        # Creates a mock object to simulate an API response.
+        mock_response = Mock()
+
+        mock_response.json.return_value = [
+            {
+                "lat": 51,
+                "lon": 0
+            }
+        ]
+
+        # Simulates a successful HTTP response.
+        mock_response.raise_for_status.return_value = None
+
+        # Connects the mock request to the fake response.
+        mock_get.return_value = mock_response
 
         coordinates = getting_coordinates("London")
 
@@ -367,15 +386,20 @@ class TestWeatherAPI(unittest.TestCase):
 
 
     # Test if weather information can be retrieved successfully.
-    def test_getting_weather(self):
+    @patch("weather_utils.requests.get")
+    def test_getting_weather(self, mock_get):
 
-        coordinates = getting_coordinates("London")
+        mock_response = Mock()
+        mock_response.json.return_value = {
+            "weather": [
+                {"main" : "Clouds"}
+            ]
+        }
 
-        self.assertIsInstance(coordinates, tuple)
+        mock_response.raise_for_status.return_value = None
+        mock_get.return_value = mock_response
 
-        latitude, longitude = coordinates
-
-        weather = getting_weather(latitude, longitude)
+        weather = getting_weather(51, 0)
 
         self.assertIn("condition", weather)
 
@@ -383,6 +407,8 @@ class TestWeatherAPI(unittest.TestCase):
 
         # Ensures that the condition is not an empty string.
         self.assertTrue(weather["condition"])
+
+        self.assertEqual(weather["condition"], "Clouds")
 
 # Tests for deleting a chore that has not been completed
 
