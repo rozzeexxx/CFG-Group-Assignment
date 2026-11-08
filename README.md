@@ -6,7 +6,7 @@ Our project is designed to be an interactive, Flask API with a Python user conso
 By transforming routine chores into an engaging game-like scenario, our project incentivises children to build positive habits and manage pocket money through a virtual pet companion that grows as tasks are completed.
 
 
-## Database Setup
+## Database and Setup
 
 ### 1. Installation
 
@@ -21,7 +21,7 @@ Create a file named .env in the project root directory and add your MySQL connec
 
     DB_HOST="localhost"
     DB_PORT="3306"
-    DB_USER="your_msql_usernae"
+    DB_USER="your_msql_username"
     DB_PASSWORD="your_mysql_password"
     DB_NAME="group_project"
     API_KEY="your_openweathermap_api_key"  # See Section 5 for more information.
@@ -73,9 +73,15 @@ Once these steps are complete, you can start the Flask application by running `p
 
 You're finally ready to interact with our app!
 
-Make sure the Flask app is running in a separate terminal then run `python main.py`. We have dummy data for you to log in to, so the parent's log in ID is '1', with two children accounts IDs 1 and 2.
+Make sure the Flask app is running in a separate terminal then run `python main.py`.
 
-Or you can register and create your own parent and child accounts.
+We have dummy data for you to log in to, so the parent's log in ID is '1' (Amanda), with two children accounts IDs 1 and 2.
+
+Ralph is ID 1, he has an existing pet on the starter stage, 10 completed chores, and 4 existing repeated chores on the account.
+
+Winston is ID 2, he has no activity or pet.
+
+Or you can register and create your own parent and child accounts!
 
 From there you can select menu options, switch user, or quit.
 
@@ -89,6 +95,8 @@ To run all 68 tests
 `image` - Chorebuddy banner
 
 `.gitignore` - Makes sure .env is not committed to Github
+
+`README.md` - The README for this project
 
 `app.py` - Flask API routes
 
