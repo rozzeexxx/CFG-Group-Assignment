@@ -118,17 +118,17 @@ To run all 68 tests
 
 Everyone has contributed to the project regarding planning and even beyond their assigned responsibility to support the project report and helping each other. The main individual contributions are below.
 
-# Roselle
+#### Roselle
 Pet routes, Pet and PetStage classes regarding Tree and Recursion, and relevant MySQL queries, Parent route for viewing pending completions, user console, Pet and PetStage related tests in all 3 files.
-# Samira
+#### Samira
 Handled the chore route for deleting a chore with no completion, with respective class methods, MySQL, and tests. Contributed to the user console.
-# Daisy
+#### Daisy
 Planned team stand ups, presentation, and documentation, Completion route, Parent class method for reviewing the chore and relevant MySQL queries, Parent app and MySQL tests for these completed.
-# Mikayla
+#### Mikayla
 Completed class tests for reviewing a chore
-# Lina
+#### Lina
 Add parent route, with relevant class method and MySQL in the respective files, app tests completed
-# Orsi
+#### Orsi
 Child routes and Pet status routes completed with classes, MySQL, and tests completed in the respective files. External API integration handled in weather_utils.py. Created the database with Medha.
-# Medha
+#### Medha
 Completed the rest of the Chore routes along with the class methods, MySQL, and testing using thunder client. Created the database with Orsi.
