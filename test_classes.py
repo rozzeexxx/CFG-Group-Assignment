@@ -1,7 +1,7 @@
 """ tests for classes """
 import unittest
 from unittest.mock import patch
-from classes import Pet, PetStage
+from classes import Pet, PetStage, Parent, Child
 # Some tests directly test the classes in test_app so I've just added the Pet and PetStage classes to show Tree and Recursion work
 #-------------------------------------Tests for PetStage and Pet classes
 STAGES = [
@@ -112,5 +112,28 @@ class TestPet(unittest.TestCase):
         # checks that update_stage was not called
         mock_update.assert_not_called()
 
+class TestParent(unittest.TestCase):
+    @patch("classes.db_utils.approve_completion_and_pay")
+    @patch("classes.db_utils.select_completion")
+    def test_review_chore_not_found(self, mock_select_completion, mock_approve):
+        """ This tests that the review_chore method raises an error if the chore is not found """
+        mock_select_completion.return_value = None
+        mock_parent = Parent(1, "Parent1")
+        with self.assertRaisesRegex(ValueError, "Not found: Chore not complete"):
+            mock_parent.review_chore(1, "approved")
+        # checks that approve_completion_and_pay was not called
+        mock_approve.assert_not_called()
+
+    @patch("classes.db_utils.approve_completion_and_pay")
+    @patch("classes.db_utils.select_completion")
+    def test_review_chore_approved(self, mock_select_completion, mock_approve):
+        """ This tests that the review_chore method approves a chore and calls the approve_completion_and_pay method """
+        mock_select_completion.return_value = {"completion_id": 1, "status": "pending"}
+        mock_approve.return_value = {"message": "This chore has been approved and your payment has been recorded successfully"}
+        review = Parent.review_chore(1, "approved")
+        mock_approve.assert_called_once_with(1)
+        self.assertEqual(review, {"message": "This chore has been approved and your payment has been recorded successfully"})
+                                  
+     
 if __name__ == "__main__":
     unittest.main()
