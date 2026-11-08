@@ -1,8 +1,8 @@
 """ tests for classes """
 import unittest
 from unittest.mock import patch
-from classes import Pet, PetStage, Parent, Child
-# Some tests directly test the classes in test_app so I've just added the Pet and PetStage classes to show Tree and Recursion work
+from classes import Pet, PetStage, Parent
+# Some tests directly test the classes in test_app, below we've added the Pet and PetStage classes to show Tree and Recursion work
 #-------------------------------------Tests for PetStage and Pet classes
 STAGES = [
             {"stage_id": 1, "stage_name": "Kitten", "theme": None, "chores_required": 0, "parent_stage_id": None},
@@ -111,6 +111,8 @@ class TestPet(unittest.TestCase):
                     new_pet = mock_pet.evolve_pet(stages, 100, 6)
         # checks that update_stage was not called
         mock_update.assert_not_called()
+
+#------------------------------------- Parent class tests for reviewing chores
 
 class TestParent(unittest.TestCase):
     @patch("classes.db_utils.approve_completion_and_pay")
