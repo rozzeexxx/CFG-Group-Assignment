@@ -66,9 +66,11 @@ The pet mood feature requires an API key from OpenWeatherMap.
 The application uses the OpenWeatherMap API to retrieve weather information for the location stored in the child's database record. The current weather condition is then used to determine the pet's mood.
 
 ### 6. Run Flask application
+
 Once these steps are complete, you can start the Flask application by running `python app.py` in a separate terminal.
 
 ### 7. Run the user console
+
 You're finally ready to interact with our app!
 
 Make sure the Flask app is running in a separate terminal then run `python main.py`. We have dummy data for you to log in to, so the parent's log in ID is '1', with two children accounts IDs 1 and 2.
@@ -78,39 +80,55 @@ Or you can register and create your own parent and child accounts.
 From there you can select menu options, switch user, or quit.
 
 ### 8. Testing
+
 To run all 68 tests
 `python -m unittest -v`
 
 ### Directory Structure:
+
 `image` - Chorebuddy banner
+
 `.gitignore` - Makes sure .env is not committed to Github
+
 `app.py` - Flask API routes
+
 `classes.py` - Classes for Parent, Child, Pet, and Petstage
+
 `config.py` - Loads credentials from a .env file and stores configurations
+
 `creating_database.py` - Creates the database with tables, seed data, and dummy data
+
 `db_utils.py` - Our MySQL queries
+
 `main.py` - User console
+
 `requirements.txt` - Imports needed to run
+
 `schema.sql` - Database schema used to create the python script `creating_database.py`
+
 `test_app.py` - All our app route tests
+
 `test_classes.py` - Our classes tests
+
 `test_db_utils.py` - Our MySQL tests
+
 `weather_utils.py` - External API integration with OpenWeatherMap, returns pet status
 
 ### Team Contributions:
+
 Everyone has contributed to the project regarding planning and even beyond their assigned responsibility to support the project report and helping each other. The main individual contributions are below.
 
-#Roselle
+# Roselle
 Pet routes, Pet and PetStage classes regarding Tree and Recursion, and relevant MySQL queries, Parent route for viewing pending completions, user console, Pet and PetStage related tests in all 3 files.
-#Samira
+# Samira
 Handled the chore route for deleting a chore with no completion, with respective class methods, MySQL, and tests. Contributed to the user console.
-#Daisy
+# Daisy
 Planned team stand ups, presentation, and documentation, Completion route, Parent class method for reviewing the chore and relevant MySQL queries, Parent app and MySQL tests for these completed.
-#Mikayla
+# Mikayla
 Completed class tests for reviewing a chore
-#Lina
+# Lina
 Add parent route, with relevant class method and MySQL in the respective files, app tests completed
-#Orsi
+# Orsi
 Child routes and Pet status routes completed with classes, MySQL, and tests completed in the respective files. External API integration handled in weather_utils.py. Created the database with Medha.
-#Medha
+# Medha
 Completed the rest of the Chore routes along with the class methods, MySQL, and testing using thunder client. Created the database with Orsi.
