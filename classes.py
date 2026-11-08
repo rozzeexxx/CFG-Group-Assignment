@@ -1,9 +1,6 @@
 """ classes live here with their methods, for the sql part of the queries they live in db_utils"""
 import db_utils
-from db_utils import get_connection
 from datetime import datetime, time # Used in the Pet class.
-from db_utils import select_pending_completions, approve_completion_and_pay, reject_completion 
-
 
 class Parent:
     def __init__(self, parent_id, parent_name):

@@ -1,5 +1,4 @@
 import unittest
-import requests
 from unittest.mock import patch, Mock
 from app import app
 from classes import Parent,Child, Pet, PetStage

@@ -1,5 +1,3 @@
-import mysql.connector
-
 # This file reads the credentials from the .env file and puts them into
 # the db_config dictionary.
 
