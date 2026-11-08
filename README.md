@@ -90,6 +90,8 @@ From there you can select menu options, switch user, or quit.
 To run all 69 tests
 `python -m unittest -v`
 
+<img width="1222" height="651" alt="Screenshot 2026-11-08 162110" src="https://github.com/user-attachments/assets/7180f8bb-1f08-4d88-9c66-124c09d4fc64" />
+
 ## Directory Structure:
 
 `image` - Chorebuddy banner
