@@ -142,7 +142,7 @@ def review_chore(user_id):
         print("Please choose a valid option")
     while True:
         status = input("Would you like to approve or reject this chore?\nType 'approved','rejected', or '0' to go back: ").lower().strip()
-        if status == 0:
+        if status == "0":
             return None
         if status in ['approved', 'rejected']:
             break
