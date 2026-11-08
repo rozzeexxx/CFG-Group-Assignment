@@ -85,12 +85,12 @@ Or you can register and create your own parent and child accounts!
 
 From there you can select menu options, switch user, or quit.
 
-### 8. Testing
+## Testing
 
-To run all 68 tests
+To run all 69 tests
 `python -m unittest -v`
 
-### Directory Structure:
+## Directory Structure:
 
 `image` - Chorebuddy banner
 
@@ -122,7 +122,7 @@ To run all 68 tests
 
 `weather_utils.py` - External API integration with OpenWeatherMap, returns pet status
 
-### Team Contributions:
+## Team Contributions:
 
 Everyone has contributed to the project regarding planning and even beyond their assigned responsibility to support the project report and helping each other. The main individual contributions are below.
 
