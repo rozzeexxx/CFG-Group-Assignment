@@ -3,8 +3,7 @@
 import unittest
 from unittest.mock import patch
 from db_utils import get_child_balance, get_chore_count, fetch_child_by_id, approve_completion_and_pay, reject_completion
-from db_utils import select_pet, select_all_evolutions
-from db_utils import insert_chore, select_chore, insert_completion
+from db_utils import insert_chore, select_chore, insert_completion, fetch_pet_by_child_id
 # Test the get_child_by_id function itself.
 class TestGetSpecifiedChild(unittest.TestCase):
 
@@ -111,10 +110,10 @@ class TestRejectCompletionDatabase(unittest.TestCase):
         mock_modify.assert_called_once() 
 
 
-# Test select_pet function
+# Test fetch_pet_by_child_id function
 class TestSelectPet(unittest.TestCase):
     @patch("db_utils.fetch_one_query")
-    def test_select_pet(self, mock_fetch):
+    def test_fetch_pet_by_child_id(self, mock_fetch):
 
         mock_fetch.return_value = {
             "pet_id": 1,
@@ -124,7 +123,7 @@ class TestSelectPet(unittest.TestCase):
             "location": 'London'
         }
 
-        result = select_pet(2)
+        result = fetch_pet_by_child_id(2)
 
         self.assertEqual(result["pet_id"],1)
         self.assertEqual(result["pet_name"], 'Fluffy')

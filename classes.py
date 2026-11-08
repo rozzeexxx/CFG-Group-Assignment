@@ -162,16 +162,6 @@ class Pet:
             pet_data["current_stage_id"]
         )
 
-    @staticmethod
-    def load(child_id):
-        """ grabs the child's pet from DB and converts from dict to an object """
-        pet_data = db_utils.select_pet(child_id)
-        # if the child has no pet, return None
-        if pet_data is None:
-            return None
-        # returns pet as a pet object
-        return Pet(pet_data["pet_id"], pet_data["pet_name"], pet_data["child_id"], pet_data["current_stage_id"])
-
     def evolve_pet(self, stages, chore_count, next_stage_id):
         """ evolves child's pet to next stage provided it's available and chore count conditions are met """
         # grabs the whole current stage for this pet object

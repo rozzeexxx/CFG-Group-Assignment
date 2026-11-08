@@ -254,7 +254,7 @@ def pet_creation(child_id):
 @app.route('/pet/<int:child_id>/future', methods = ["GET"])
 def future_stages(child_id):
     """ This route is called to show the user all the future options for evolutions on their pet """
-    pet = Pet.load(child_id)
+    pet = Pet.get_pet_by_child_id(child_id)
     if pet is None:
         return jsonify({"error": 'You do not have a pet'}), 404
     current_stage = stages[pet.current_stage_id]
@@ -275,7 +275,7 @@ def future_stages(child_id):
 @app.route('/pet/<int:child_id>/evolve', methods = ["POST"])
 def evolve_pet(child_id):
     """ This endpoint is called to evolve the child's pet """
-    pet = Pet.load(child_id)
+    pet = Pet.get_pet_by_child_id(child_id)
     if pet is None:
         return jsonify({"error": 'You do not have a pet'}), 404
     user_input = request.get_json()

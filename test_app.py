@@ -560,7 +560,7 @@ class TestFutureStages(unittest.TestCase):
 
     @patch("app.stages", MOCK_STAGES)
     @patch("app.PetStage.get_future_stages")
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     def test_future_stages_for_this_pet(self, mock_load, mock_future):
         # mocked selected pet returned as an object (on starter stage)
         mock_load.return_value = Pet(1, "Fluffy", 1, 1)
@@ -570,7 +570,7 @@ class TestFutureStages(unittest.TestCase):
         # testing getting the response and data for calling the future endpoint for child 1
         response = self.client.get("/pet/1/future")
         data = response.get_json()
-        # tests that the Pet.load mock method was called from the endpoint with the parameter 1
+        # tests that the Pet.get_pet_by_child_id mock method was called from the endpoint with the parameter 1
         mock_load.assert_called_once_with(1)
         # checking response is a success
         self.assertEqual(response.status_code, 200)
@@ -580,7 +580,7 @@ class TestFutureStages(unittest.TestCase):
             {"stage_id": 6, "stage_name": 'Queen Cat', "theme": 'Princesses',"chores_required": 25, "parent_stage_id": 3}
         ])
 
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     def test_no_pet(self, mock_load):
         # mock that there is no pet returned
         mock_load.return_value = None
@@ -594,7 +594,7 @@ class TestFutureStages(unittest.TestCase):
 
     @patch("app.stages", MOCK_STAGES)
     @patch("app.PetStage.get_future_stages")
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     def test_no_more_evolutions(self, mock_load, mock_future):
         # mocked selected pet returned as object on the last stage
         mock_load.return_value = Pet(1, "Fluffy", 1, 6)
@@ -604,7 +604,7 @@ class TestFutureStages(unittest.TestCase):
         # testing getting the response and data for calling the future endpoint for child 1
         response = self.client.get("/pet/1/future")
         data = response.get_json()
-        # tests that the Pet.load mock method was called from the endpoint with the parameter 1
+        # tests that the Pet.get_pet_by_child_id mock method was called from the endpoint with the parameter 1
         mock_load.assert_called_once_with(1)
         # checking response failed
         self.assertEqual(response.status_code, 404)
@@ -619,7 +619,7 @@ class TestEvolvePet(unittest.TestCase):
 
     @patch("app.stages", MOCK_STAGES)
     @patch("app.db_utils.get_chore_count")
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     @patch("app.Pet.evolve_pet")
     def test_evolving_pet(self, mock_evolve, mock_load, mock_chore_count):
         # mock selected pet with enough chores to evolve to the next stage Princess Kitten
@@ -641,7 +641,7 @@ class TestEvolvePet(unittest.TestCase):
 
     @patch("app.stages", MOCK_STAGES)
     @patch("app.db_utils.get_chore_count")
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     @patch("app.Pet.evolve_pet")
     def test_not_enough_chores(self, mock_evolve, mock_load, mock_chore_count):
         mock_load.return_value = Pet(1, "Fluffy", 1, 1)
@@ -661,7 +661,7 @@ class TestEvolvePet(unittest.TestCase):
         self.assertEqual(data, {"error": "You need to complete 9 more chores to evolve."})
 
     @patch("app.db_utils.get_chore_count")
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     @patch("app.Pet.evolve_pet")
     def test_no_stage_selected(self, mock_evolve, mock_load, mock_chore_count):
         mock_load.return_value = Pet(1, "Fluffy", 1, 1)
@@ -681,7 +681,7 @@ class TestEvolvePet(unittest.TestCase):
 
     @patch("app.stages", MOCK_STAGES)
     @patch("app.db_utils.get_chore_count")
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     @patch("app.Pet.evolve_pet")
     def test_invalid_stage(self, mock_evolve, mock_load, mock_chore_count):
         mock_load.return_value = Pet(1, "Fluffy", 1, 1)
@@ -702,7 +702,7 @@ class TestEvolvePet(unittest.TestCase):
 
     @patch("app.stages", MOCK_STAGES)
     @patch("app.db_utils.get_chore_count")
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     @patch("app.Pet.evolve_pet")
     def test_skipping_stages(self, mock_evolve, mock_load, mock_chore_count):
         mock_load.return_value = Pet(1, "Fluffy", 1, 1)
@@ -722,7 +722,7 @@ class TestEvolvePet(unittest.TestCase):
         self.assertEqual(data, {"error": "That stage isn't available"})
 
     @patch("app.Pet.evolve_pet")
-    @patch("app.Pet.load")
+    @patch("app.Pet.get_pet_by_child_id")
     def test_no_pet(self, mock_load, mock_evolve):
         # mock that there is no pet returned
         mock_load.return_value = None
