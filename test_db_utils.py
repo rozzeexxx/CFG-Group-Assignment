@@ -68,7 +68,7 @@ class TestChoreCount(unittest.TestCase):
 
     # When the child doesn't have completed chores.
     @patch("db_utils.fetch")
-    def test_get_chore_count(self, mock_fetch):
+    def test_get_chore_count_no_chores(self, mock_fetch):
     
         mock_fetch.return_value = {"chore_count":0}
         result = get_chore_count(2)
