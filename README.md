@@ -1,7 +1,7 @@
 ![ Banner ](image/chorebuddy.png)
 # :memo: [Group Project](https://github.com/rozzeexxx/CFG-Group-Assignment/blob/main/Software%20Group%20Project%20Brief.pdf) | Chore Buddy App
 
-Our project is designed to be an interactive, web-based application, to make financial literacy and household responsibilities fun for kids. 
+Our project is designed to be an interactive, Flask API with a Python user console, to make financial literacy and household responsibilities fun for kids. 
 
 By transforming routine chores into an engaging game-like scenario, our project incentivises children to build positive habits and manage pocket money through a virtual pet companion that grows as tasks are completed.
 
@@ -45,7 +45,7 @@ At this stage, the connection does not specify a database because the group_proj
 
 Once the MySQL connection has been verified, run:
 
-`python create_database.py`
+`python creating_database.py`
 
 This creates the group_project database if it doesn't already exist and creates the required tables. 
 Once the database had been created, please open config.py and uncomment the following configuration:
@@ -78,6 +78,39 @@ Or you can register and create your own parent and child accounts.
 From there you can select menu options, switch user, or quit.
 
 ### 8. Testing
-To run all the tests
+To run all 68 tests
 `python -m unittest -v`
 
+### Directory Structure:
+`image` - Chorebuddy banner
+`.gitignore` - Makes sure .env is not committed to Github
+`app.py` - Flask API routes
+`classes.py` - Classes for Parent, Child, Pet, and Petstage
+`config.py` - Loads credentials from a .env file and stores configurations
+`creating_database.py` - Creates the database with tables, seed data, and dummy data
+`db_utils.py` - Our MySQL queries
+`main.py` - User console
+`requirements.txt` - Imports needed to run
+`schema.sql` - Database schema used to create the python script `creating_database.py`
+`test_app.py` - All our app route tests
+`test_classes.py` - Our classes tests
+`test_db_utils.py` - Our MySQL tests
+`weather_utils.py` - External API integration with OpenWeatherMap, returns pet status
+
+### Team Contributions:
+Everyone has contributed to the project regarding planning and even beyond their assigned responsibility to support the project report and helping each other. The main individual contributions are below.
+
+#Roselle
+Pet routes, Pet and PetStage classes regarding Tree and Recursion, and relevant MySQL queries, Parent route for viewing pending completions, user console, Pet and PetStage related tests in all 3 files.
+#Samira
+Handled the chore route for deleting a chore with no completion, with respective class methods, MySQL, and tests. Contributed to the user console.
+#Daisy
+Planned team stand ups, presentation, and documentation, Completion route, Parent class method for reviewing the chore and relevant MySQL queries, Parent app and MySQL tests for these completed.
+#Mikayla
+Completed class tests for reviewing a chore
+#Lina
+Add parent route, with relevant class method and MySQL in the respective files, app tests completed
+#Orsi
+Child routes and Pet status routes completed with classes, MySQL, and tests completed in the respective files. External API integration handled in weather_utils.py. Created the database with Medha.
+#Medha
+Completed the rest of the Chore routes along with the class methods, MySQL, and testing using thunder client. Created the database with Orsi.
