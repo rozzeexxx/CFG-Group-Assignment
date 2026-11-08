@@ -135,7 +135,16 @@ class TestParent(unittest.TestCase):
         review = Parent.review_chore(1, "approved")
         mock_approve.assert_called_once_with(1)
         self.assertEqual(review, {"message": "This chore has been approved and your payment has been recorded successfully"})
-                                  
+
+    @patch("classes.db_utils.reject_completion")
+    @patch("classes.db_utils.select_completion")
+    def test_review_chore_rejected(self, mock_select_completion, mock_reject_completion):
+        """ This tests that the review_chore method rejects a chore and calls the reject_completion method """
+        mock_select_completion.return_value = {"completion_id": 2, "status": "pending"}
+        mock_reject_completion.return_value = {"message": "Chore rejected"}
+        review = Parent.review_chore(1, "rejected")
+        mock_reject_completion.assert_called_once_with(1)
+        self.assertEqual(review, {"message": "Chore rejected"})
      
 if __name__ == "__main__":
     unittest.main()
